@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://ya4q8w0mba42"]
+
+[ext_resource type="Texture2D" uid="uid://besj3fvw0kedd" path="res://assets/sprites/scrap_pile.png" id="1_srr8l"]
+
+[ext_resource type="Script" path="res://scripts/building.gd" id="b_script"]
+[ext_resource type="PackedScene" uid="uid://weyhtqd8ydwa" path="res://scenes/turret_lvl_1.tscn" id="b_next"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uvhfp"]
+size = Vector2(32, 71)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_4vge2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_srr8l")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Scrap_Pile" type="Area2D" unique_id=1298786085]
+scale = Vector2(1.5, 1.5)
+script = ExtResource("b_script")
+cost = 5
+next_level = ExtResource("b_next")
+build_time = 10.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1489923779]
+position = Vector2(0, -28.5)
+shape = SubResource("RectangleShape2D_uvhfp")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=325011963]
+position = Vector2(0, -9)
+sprite_frames = SubResource("SpriteFrames_4vge2")

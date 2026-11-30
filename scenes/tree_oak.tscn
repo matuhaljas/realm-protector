@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://cxfvk1a7rf3no"]
+
+[ext_resource type="Script" path="res://scripts/tree.gd" id="1_1uoqt"]
+[ext_resource type="Texture2D" uid="uid://cjmlofqwow7xl" path="res://assets/sprites/tree_oak_marked.png" id="3_ekmqv"]
+[ext_resource type="Texture2D" uid="uid://585qhwkvv8m4" path="res://assets/sprites/tree_oak.png" id="4_4owjt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uvhfp"]
+size = Vector2(32, 71)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bfc5r"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_ekmqv")
+}],
+"loop": 1,
+"name": &"cut",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_4owjt")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="tree_oak" type="Area2D" unique_id=1298786085]
+z_index = 1
+scale = Vector2(1.5, 1.5)
+script = ExtResource("1_1uoqt")
+cost = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1489923779]
+position = Vector2(0, -28.5)
+shape = SubResource("RectangleShape2D_uvhfp")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=325011963]
+position = Vector2(0, -30.666668)
+sprite_frames = SubResource("SpriteFrames_bfc5r")
+autoplay = "default"

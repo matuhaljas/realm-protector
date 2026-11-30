@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://blycvghrcwoq"]
+
+[ext_resource type="Texture2D" uid="uid://by5sa50ekvvbe" path="res://assets/sprites/dome_broken.png" id="1_7olqx"]
+[ext_resource type="Texture2D" uid="uid://0gn46nf1ipum" path="res://assets/sprites/dome.png" id="1_vikin"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bfc5r"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_7olqx")
+}],
+"loop": 1,
+"name": &"broken",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_vikin")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Dome" type="Node2D" unique_id=828004076]
+scale = Vector2(1.5, 1.5)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=501937200]
+position = Vector2(0, -33)
+sprite_frames = SubResource("SpriteFrames_bfc5r")
+animation = &"broken"
+autoplay = "broken"

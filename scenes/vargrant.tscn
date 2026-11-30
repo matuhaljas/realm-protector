@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://dnrjfceqcwcvy"]
+
+[ext_resource type="Texture2D" uid="uid://d3jnv48wm27ie" path="res://assets/sprites/npc_vagrant_0.png" id="1_84as1"]
+[ext_resource type="Texture2D" uid="uid://bjrs38e5r6sjc" path="res://assets/sprites/npc_vagrant_1.png" id="2_qu5lt"]
+[ext_resource type="Script" uid="uid://dhioqk6tn8k1f" path="res://scripts/vagrant.gd" id="9_npc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_md484"]
+size = Vector2(15.333334, 17.333336)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bfc5r"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_84as1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_qu5lt")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bfc5r"]
+size = Vector2(108, 20)
+
+[node name="vargrant" type="CharacterBody2D" unique_id=1298786085 groups=["npc"]]
+scale = Vector2(1.5, 1.5)
+collision_layer = 32
+collision_mask = 2
+script = ExtResource("9_npc")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1489923779]
+position = Vector2(0.33333302, -8.666668)
+shape = SubResource("RectangleShape2D_md484")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=325011963]
+position = Vector2(0, -10)
+sprite_frames = SubResource("SpriteFrames_bfc5r")
+autoplay = "default"
+frame_progress = 0.90685785
+
+[node name="CoinSearch" type="Area2D" parent="." unique_id=1625793700]
+collision_layer = 0
+collision_mask = 16
+monitorable = false
+
+[node name="coin_search" type="CollisionShape2D" parent="CoinSearch" unique_id=1735076693]
+position = Vector2(0, -7.3333335)
+shape = SubResource("RectangleShape2D_bfc5r")

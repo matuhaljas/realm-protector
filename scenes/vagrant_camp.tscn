@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://bvf7herb756um"]
+
+[ext_resource type="Script" uid="uid://doshxdgisbip0" path="res://scripts/vagrant_camp.gd" id="1_camp"]
+[ext_resource type="Texture2D" uid="uid://vq4kguc7ueuv" path="res://assets/sprites/vagrant_camp_0.png" id="2_f0"]
+[ext_resource type="Texture2D" uid="uid://bn2mypi0ijmpk" path="res://assets/sprites/vagrant_camp_1.png" id="3_f1"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_camp"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_f0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_f1")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 6.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trees"]
+size = Vector2(146, 60)
+
+[node name="VagrantCamp" type="Node2D" unique_id=1868932264]
+script = ExtResource("1_camp")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=639162712]
+position = Vector2(0, -22.5)
+scale = Vector2(1.5, 1.5)
+sprite_frames = SubResource("SpriteFrames_camp")
+autoplay = "default"
+
+[node name="TreeDetection" type="Area2D" parent="." unique_id=621684683]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TreeDetection" unique_id=996743338]
+position = Vector2(0, -30)
+shape = SubResource("RectangleShape2D_trees")

@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://cubtbsmij86rh"]
+
+[ext_resource type="Script" uid="uid://cjyyktmu6tan1" path="res://scripts/enemy.gd" id="1_5uy6h"]
+[ext_resource type="Texture2D" uid="uid://cllpw5wb0llkm" path="res://assets/sprites/enemy_0.png" id="3_xwavj"]
+[ext_resource type="Texture2D" uid="uid://b23bm365ak3vr" path="res://assets/sprites/enemy_1.png" id="4_nenq2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_md484"]
+size = Vector2(15.333334, 20.000002)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bfc5r"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_xwavj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_nenq2")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="enemy" type="CharacterBody2D" unique_id=1298786085 groups=["enemy"]]
+scale = Vector2(1.5, 1.5)
+collision_layer = 8
+collision_mask = 6
+script = ExtResource("1_5uy6h")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1489923779]
+z_index = 1
+position = Vector2(0.33333302, -7.333334)
+shape = SubResource("RectangleShape2D_md484")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=325011963]
+position = Vector2(0, -10)
+sprite_frames = SubResource("SpriteFrames_bfc5r")
+autoplay = "default"
+frame_progress = 0.4949846

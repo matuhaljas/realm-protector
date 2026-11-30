@@ -1,0 +1,173 @@
+class_name Building
+extends Area2D
+
+## Coins needed to upgrade to next_level.
+@export var cost := 3
+## Scene that replaces this one when all slots are full. Empty = max level.
+@export var next_level: PackedScene
+## Seconds a builder has to work after paying before the upgrade happens. 0 = instant.
+@export var build_time := 0.0
+
+const SECONDS_PER_COIN := 0.25
+const SLOT_SPACING := 8.0
+const SLOTS_Y := -72.0
+const EMPTY := Color(0.2, 0.2, 0.2, 0.6)
+const COIN_TEX := preload("res://assets/sprites/coin.png")
+const COIN_SCENE := preload("res://scenes/coin.tscn")
+const DROP_AFTER := 2.0 # seconds without a new coin before an unfinished payment falls out
+
+var player: Node2D = null
+var paid := 0
+var hold := 0.0
+var since_last_coin := 0.0
+var armed := false # E must be released once, so one long press does not chain upgrades.
+var slots := Node2D.new()
+## Paid and waiting for / being built by a builder.
+var under_construction := false
+var build_progress := 0.0
+## The builder that claimed this job (one builder per job).
+var worker: Node = null
+## Work progress 0..1 shown as a small yellow bar; below 0 = hidden.
+var progress := -1.0
+var progress_bar := Node2D.new()
+
+
+func _ready() -> void:
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+	slots.position.y = SLOTS_Y
+	# Tall buildings (the domes) get their slots above the sprite instead of on top of it.
+	var sprite := get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if sprite and sprite.sprite_frames.has_animation("default"):
+		var tex := sprite.sprite_frames.get_frame_texture("default", 0)
+		slots.position.y = minf(SLOTS_Y, sprite.position.y - tex.get_height() / 2.0 - 8)
+	slots.visible = false
+	add_child(slots)
+	_build_slots()
+	add_to_group("workable")
+	progress_bar.position.y = slots.position.y + 4
+	progress_bar.draw.connect(_draw_progress)
+	add_child(progress_bar)
+
+
+func _draw_progress() -> void:
+	if progress < 0:
+		return
+	progress_bar.draw_rect(Rect2(-13, 0, 26, 4), Color("#16131f"))
+	progress_bar.draw_rect(Rect2(-12, 1, 24 * clampf(progress, 0, 1), 2), Color("#ffd84a"))
+
+
+func set_progress(value: float) -> void:
+	progress = value
+	progress_bar.queue_redraw()
+
+
+## Builder jobs: true while there is work here for a builder.
+func needs_work() -> bool:
+	return under_construction
+
+
+## A builder standing here works for `delta` seconds.
+func work(delta: float) -> void:
+	build_progress += delta
+	set_progress(build_progress / build_time)
+	if build_progress >= build_time:
+		_complete()
+
+
+## One empty coin slot per coin of cost. Call again after cost changes.
+func _build_slots() -> void:
+	for s in slots.get_children():
+		s.free()
+	for i in cost:
+		var s := Sprite2D.new()
+		s.texture = COIN_TEX
+		s.modulate = EMPTY
+		s.position.x = (i - (cost - 1) / 2.0) * SLOT_SPACING
+		slots.add_child(s)
+
+
+## True when the player may put coins in right now. A tree on top blocks upgrades.
+func can_interact() -> bool:
+	return next_level != null and not under_construction and not get_overlapping_areas().any(func(a): return a.is_in_group("tree"))
+
+
+func _on_body_entered(body: Node2D) -> void:
+	if body.is_in_group("player"):
+		player = body
+		player.nearby.append(self)
+
+
+func _on_body_exited(body: Node2D) -> void:
+	if body == player:
+		player.nearby.erase(self)
+		player = null
+
+
+func _exit_tree() -> void:
+	if player:
+		player.nearby.erase(self)
+
+
+func _process(delta: float) -> void:
+	var focused: bool = player != null and player.focus == self
+	slots.visible = focused
+	if paid > 0:
+		since_last_coin += delta
+		if since_last_coin >= DROP_AFTER:
+			_drop_coins()
+	# ponytail: hardcoded E key, move to an "interact" Input Map action if controller support is needed.
+	if not Input.is_physical_key_pressed(KEY_E):
+		armed = true
+		hold = 0.0
+		return
+	if not focused or not armed or player.coins <= 0:
+		return
+	hold += delta
+	while hold >= SECONDS_PER_COIN and paid < cost and player.coins > 0:
+		hold -= SECONDS_PER_COIN
+		player.add_coins(-1)
+		slots.get_child(paid).modulate = Color.WHITE
+		paid += 1
+		since_last_coin = 0.0
+	if paid == cost:
+		_finish()
+
+
+## Paid coins fall out as real coins that can be picked up again.
+func _drop_coins() -> void:
+	_spawn_coins(paid, slots.global_position)
+	_clear_slots()
+
+
+func _clear_slots() -> void:
+	for s in slots.get_children():
+		s.modulate = EMPTY
+	paid = 0
+	since_last_coin = 0.0
+
+
+func _spawn_coins(n: int, at: Vector2) -> void:
+	for i in n:
+		var coin: Node2D = COIN_SCENE.instantiate()
+		get_parent().add_child(coin)
+		coin.global_position = at + Vector2((i - (n - 1) / 2.0) * SLOT_SPACING, 0)
+
+
+## All slots full. Upgrades now, or waits for a builder when build_time > 0; subclasses override this.
+func _finish() -> void:
+	if build_time > 0 and next_level:
+		under_construction = true
+		_clear_slots()
+		set_progress(0.0)
+		return
+	_complete()
+
+
+## The upgrade itself: swap this building for next_level.
+func _complete() -> void:
+	var next: Node2D = next_level.instantiate()
+	next.position = position
+	next.z_index = z_index
+	get_parent().add_child(next)
+	queue_free()

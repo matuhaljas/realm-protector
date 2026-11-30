@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/dome.png" id="1_tex"]
+[ext_resource type="Script" path="res://scripts/building.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/town_center_lvl4.tscn" id="3_next"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_area"]
+size = Vector2(150, 68)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_tc"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_tex")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="TownCenterLvl3" type="Area2D" groups=["town_center"]]
+scale = Vector2(1.5, 1.5)
+script = ExtResource("2_script")
+cost = 20
+next_level = ExtResource("3_next")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -34.0)
+shape = SubResource("RectangleShape2D_area")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -34.0)
+sprite_frames = SubResource("SpriteFrames_tc")

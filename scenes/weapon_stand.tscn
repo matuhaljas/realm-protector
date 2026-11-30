@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://b8dwc2y5rdeyd"]
+
+[ext_resource type="Script" uid="uid://cptrtk1y7gtty" path="res://scripts/stand.gd" id="1_047kt"]
+[ext_resource type="Texture2D" uid="uid://c2yudfrnhajxr" path="res://assets/sprites/weapon_stand.png" id="3_s8vbf"]
+[ext_resource type="Texture2D" uid="uid://b0qjix6ojgs25" path="res://assets/sprites/weapon_stand_1.png" id="3_xu8t2"]
+[ext_resource type="Texture2D" uid="uid://dab7o8tnta30o" path="res://assets/sprites/weapon_stand_2.png" id="4_j60xa"]
+[ext_resource type="Texture2D" uid="uid://dewddr1tkmkck" path="res://assets/sprites/weapon_stand_0.png" id="5_4odyb"]
+[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="9_job"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xu8t2"]
+size = Vector2(41.333336, 52.666668)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hr54h"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_xu8t2")
+}],
+"loop": 1,
+"name": &"1_item",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_j60xa")
+}],
+"loop": 1,
+"name": &"2_item",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_4odyb")
+}],
+"loop": 1,
+"name": &"empty",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_s8vbf")
+}],
+"loop": 1,
+"name": &"full",
+"speed": 5.0
+}]
+
+[node name="weapon_stand" type="Area2D" unique_id=1566480761]
+scale = Vector2(1.5, 1.5)
+script = ExtResource("1_047kt")
+cost = 2
+job_scene = ExtResource("9_job")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=71521442]
+position = Vector2(0, -26.333334)
+shape = SubResource("RectangleShape2D_xu8t2")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=917138637]
+position = Vector2(0, -25.333334)
+sprite_frames = SubResource("SpriteFrames_hr54h")
+animation = &"empty"
+autoplay = "empty"

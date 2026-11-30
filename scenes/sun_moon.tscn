@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://be53nxdbxdu1v"]
+
+[ext_resource type="Texture2D" uid="uid://c66dm4hybm34y" path="res://assets/sprites/moon.png" id="1_d81il"]
+[ext_resource type="Texture2D" uid="uid://lvdl114l2g5q" path="res://assets/sprites/sun.png" id="2_4lmvr"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bfc5r"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_d81il")
+}],
+"loop": 1,
+"name": &"moon",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_4lmvr")
+}],
+"loop": 1,
+"name": &"sun",
+"speed": 5.0
+}]
+
+[node name="Sun_Moon" type="Node2D" unique_id=1186414386]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2146320258]
+sprite_frames = SubResource("SpriteFrames_bfc5r")
+animation = &"sun"

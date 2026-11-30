@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://jtcl18yrvjft"]
+
+[ext_resource type="Texture2D" uid="uid://dyd4w8j8b8lwg" path="res://assets/sprites/npc_guard_0.png" id="1_bjpa3"]
+[ext_resource type="Texture2D" uid="uid://b46ek7af7yysf" path="res://assets/sprites/npc_guard_1.png" id="2_i0lkk"]
+[ext_resource type="Script" uid="uid://dpem3c2fvjb5k" path="res://scripts/guard.gd" id="9_npc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_md484"]
+size = Vector2(15.333334, 18.000002)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bjte0"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_bjpa3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_i0lkk")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="guard" type="CharacterBody2D" unique_id=1298786085 groups=["npc"]]
+z_index = 1
+scale = Vector2(1.5, 1.5)
+collision_layer = 32
+collision_mask = 2
+script = ExtResource("9_npc")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1489923779]
+position = Vector2(0.33333302, -8.333334)
+shape = SubResource("RectangleShape2D_md484")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=325011963]
+position = Vector2(0, -10)
+sprite_frames = SubResource("SpriteFrames_bjte0")
+autoplay = "default"
+frame_progress = 0.8324633

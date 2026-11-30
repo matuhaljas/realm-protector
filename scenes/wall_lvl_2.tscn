@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://cenbwgxrunni4"]
+
+[ext_resource type="Texture2D" uid="uid://cllmar5mctjt8" path="res://assets/sprites/holo_wall.png" id="1_k5ske"]
+[ext_resource type="Texture2D" uid="uid://d0iot56voenu6" path="res://assets/sprites/dirt_mound.png" id="3_hqevj"]
+[ext_resource type="PackedScene" uid="uid://53akviqwls63" path="res://scenes/wall_lvl_3.tscn" id="b_next"]
+[ext_resource type="Script" path="res://scripts/wall.gd" id="b_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uvhfp"]
+size = Vector2(32, 71)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bfc5r"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_hqevj")
+}],
+"loop": 1,
+"name": &"broken",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_k5ske")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Wall_lvl_2" type="Area2D" unique_id=1298786085]
+scale = Vector2(1.5, 1.5)
+script = ExtResource("b_script")
+cost = 8
+max_hp = 15
+level = 2
+next_level = ExtResource("b_next")
+build_time = 30.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1489923779]
+position = Vector2(0, -28.5)
+shape = SubResource("RectangleShape2D_uvhfp")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=325011963]
+position = Vector2(0, -24)
+sprite_frames = SubResource("SpriteFrames_bfc5r")
+autoplay = "default"

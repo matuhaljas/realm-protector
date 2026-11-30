@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://djspdb137ujic"]
+
+[ext_resource type="Texture2D" uid="uid://d7mhsa0rauj" path="res://assets/sprites/control_center_a_lvl1.png" id="1_tex"]
+[ext_resource type="Script" uid="uid://bot6tbefbainr" path="res://scripts/building.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/town_center_lvl2.tscn" id="3_next"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_area"]
+size = Vector2(64, 44)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_tc"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_tex")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="TownCenterLvl1" type="Area2D" unique_id=1132479904 groups=["town_center"]]
+scale = Vector2(1.5, 1.5)
+script = ExtResource("2_script")
+cost = 6
+next_level = ExtResource("3_next")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=103057852]
+position = Vector2(0, -22)
+shape = SubResource("RectangleShape2D_area")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=12983912]
+position = Vector2(0, -22)
+sprite_frames = SubResource("SpriteFrames_tc")
