@@ -12,8 +12,9 @@ var coins := 3 # testing-phase start
 var nearby: Array[Area2D] = []
 ## The one that shows its slots and takes coins: the usable one nearest along x.
 var focus: Area2D = null
-## Time (ms) E went down; a release before Building.PAY_DELAY is a tap.
-var e_down_at := -1
+## Seconds E has been held (game time, like the building's pay timer); below 0 = E is up.
+## A release before Building.PAY_DELAY is a tap.
+var e_held := -1.0
 
 
 func _ready() -> void:
@@ -46,10 +47,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key == null or key.physical_keycode != KEY_E or key.echo:
 		return
 	if key.pressed:
-		e_down_at = Time.get_ticks_msec()
+		e_held = 0.0
 		return
-	var tap := e_down_at >= 0 and Time.get_ticks_msec() - e_down_at < Building.PAY_DELAY * 1000
-	e_down_at = -1
+	var tap := e_held >= 0 and e_held < Building.PAY_DELAY
+	e_held = -1.0
 	if tap and coins > 0:
 		add_coins(-1)
 		var coin: RigidBody2D = COIN_SCENE.instantiate()
@@ -59,6 +60,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_parent().add_child.call_deferred(coin)
 		coin.position = global_position + Vector2(facing * 12, -20)
 		coin.linear_velocity = Vector2(facing * randf_range(30, 70), randf_range(-100, -60)) # lands a little differently each time
+
+
+## Same clock as Building._process, so one E press is either a tap (drop) or a hold (pay), never both.
+func _process(delta: float) -> void:
+	if e_held >= 0:
+		e_held += delta
 
 
 func _physics_process(delta: float) -> void:
