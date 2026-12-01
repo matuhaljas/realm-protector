@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://scenes/rift_portal.tscn" id="23_portal"]
 [ext_resource type="Script" uid="uid://bf6xc5k7v84ru" path="res://scripts/waves.gd" id="24_waves"]
 [ext_resource type="PackedScene" uid="uid://bvf7herb756um" path="res://scenes/vagrant_camp.tscn" id="25_camp"]
+[ext_resource type="PackedScene" path="res://scenes/supply_drone.tscn" id="99_drone"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rnjyy"]
 texture = ExtResource("2_4dvvg")
@@ -166,3 +167,5 @@ script = ExtResource("24_waves")
 [node name="VagrantCamp" parent="." unique_id=20439255 instance=ExtResource("25_camp")]
 z_index = 1
 position = Vector2(-700, 5)
+
+[node name="SupplyDrone" parent="." instance=ExtResource("99_drone")]

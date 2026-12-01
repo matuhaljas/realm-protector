@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://d0iot56voenu6" path="res://assets/sprites/dirt_mound.png" id="1_wykyb"]
 
 [ext_resource type="Script" path="res://scripts/building.gd" id="b_script"]
-[ext_resource type="PackedScene" uid="uid://b5bj28kxfmnpr" path="res://scenes/wall_lvl_1.tscn" id="b_next"]
+[ext_resource type="PackedScene" path="res://scenes/wall_wood.tscn" id="b_next"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_uvhfp"]
 size = Vector2(32, 71)
@@ -22,7 +22,7 @@ animations = [{
 [node name="Wall_mound" type="Area2D" unique_id=1298786085]
 scale = Vector2(1.5, 1.5)
 script = ExtResource("b_script")
-cost = 3
+cost = 1
 next_level = ExtResource("b_next")
 build_time = 10.0
 

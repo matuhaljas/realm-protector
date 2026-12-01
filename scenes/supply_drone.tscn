@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/supply_drone.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://ck1r6dtfow7fq" path="res://assets/sprites/merchant_drone.png" id="2_tex"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_drone"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_tex")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_give"]
+size = Vector2(60, 80)
+
+[node name="SupplyDrone" type="Area2D"]
+z_index = 4
+script = ExtResource("1_script")
+cost = 1
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(1.5, 1.5)
+sprite_frames = SubResource("SpriteFrames_drone")
+
+[node name="GiveCoin" type="CollisionShape2D" parent="."]
+position = Vector2(0, 30)
+shape = SubResource("RectangleShape2D_give")

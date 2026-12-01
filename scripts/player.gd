@@ -12,6 +12,8 @@ var coins := 3 # testing-phase start
 var nearby: Array[Area2D] = []
 ## The one that shows its slots and takes coins: the usable one nearest along x.
 var focus: Area2D = null
+## Time (ms) E went down; a release before Building.PAY_DELAY is a tap.
+var e_down_at := -1
 
 
 func _ready() -> void:
@@ -36,11 +38,19 @@ func _drop_coin() -> void:
 	coin.linear_velocity = Vector2(randf_range(-90, 90), randf_range(-220, -150))
 
 
-## E with nothing usable nearby: drop one coin in front of the player.
-## It is not picked up again until the player has stepped off it once.
+## Tap E (shorter than Building.PAY_DELAY): drop one coin in front of the player, also next to
+## a building. Holding E longer pays the building instead (building.gd).
+## The coin is not picked up again until the player has stepped off it once.
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key and key.physical_keycode == KEY_E and key.pressed and not key.echo and focus == null and coins > 0:
+	if key == null or key.physical_keycode != KEY_E or key.echo:
+		return
+	if key.pressed:
+		e_down_at = Time.get_ticks_msec()
+		return
+	var tap := e_down_at >= 0 and Time.get_ticks_msec() - e_down_at < Building.PAY_DELAY * 1000
+	e_down_at = -1
+	if tap and coins > 0:
 		add_coins(-1)
 		var coin: RigidBody2D = COIN_SCENE.instantiate()
 		coin.wait_for_exit = true

@@ -9,16 +9,21 @@ extends Area2D
 @export var build_time := 0.0
 
 const SECONDS_PER_COIN := 0.25
+## Hold E this long before the first coin goes in. A shorter tap drops a coin instead (player.gd).
+const PAY_DELAY := 0.2
 const SLOT_SPACING := 8.0
+## Slot scale in world units, the same for every building whatever its own scale.
+const SLOT_SIZE := 1.8
 const SLOTS_Y := -72.0
-const EMPTY := Color(0.2, 0.2, 0.2, 0.6)
+const EMPTY := Color(0.6, 0.6, 0.65, 0.55)
+const PLATE := Color(0.086, 0.075, 0.122, 0.35) # faint dark plate behind the slots
 const COIN_TEX := preload("res://assets/sprites/coin.png")
 const COIN_SCENE := preload("res://scenes/coin.tscn")
 const DROP_AFTER := 2.0 # seconds without a new coin before an unfinished payment falls out
 
 var player: Node2D = null
 var paid := 0
-var hold := 0.0
+var hold := -PAY_DELAY
 var since_last_coin := 0.0
 var armed := false # E must be released once, so one long press does not chain upgrades.
 var slots := Node2D.new()
@@ -42,6 +47,8 @@ func _ready() -> void:
 		var tex := sprite.sprite_frames.get_frame_texture("default", 0)
 		slots.position.y = minf(SLOTS_Y, sprite.position.y - tex.get_height() / 2.0 - 8)
 	slots.visible = false
+	slots.scale = Vector2.ONE * SLOT_SIZE / scale
+	slots.draw.connect(_draw_plate)
 	add_child(slots)
 	_build_slots()
 	add_to_group("workable")
@@ -75,6 +82,12 @@ func work(delta: float) -> void:
 		_complete()
 
 
+## Dark plate behind all slots, a thin 0.5 px edge around the coins (about 1 screen px).
+func _draw_plate() -> void:
+	var w := cost * SLOT_SPACING - 1
+	slots.draw_rect(Rect2(-w / 2.0, -3.5, w, 7), PLATE)
+
+
 ## One empty coin slot per coin of cost. Call again after cost changes.
 func _build_slots() -> void:
 	for s in slots.get_children():
@@ -85,6 +98,7 @@ func _build_slots() -> void:
 		s.modulate = EMPTY
 		s.position.x = (i - (cost - 1) / 2.0) * SLOT_SPACING
 		slots.add_child(s)
+	slots.queue_redraw()
 
 
 ## True when the player may put coins in right now. A tree on top blocks upgrades.
@@ -119,12 +133,12 @@ func _process(delta: float) -> void:
 	# ponytail: hardcoded E key, move to an "interact" Input Map action if controller support is needed.
 	if not Input.is_physical_key_pressed(KEY_E):
 		armed = true
-		hold = 0.0
+		hold = -PAY_DELAY
 		return
 	if not focused or not armed or player.coins <= 0:
 		return
 	hold += delta
-	while hold >= SECONDS_PER_COIN and paid < cost and player.coins > 0:
+	while hold >= 0 and paid < cost and player.coins > 0:
 		hold -= SECONDS_PER_COIN
 		player.add_coins(-1)
 		slots.get_child(paid).modulate = Color.WHITE

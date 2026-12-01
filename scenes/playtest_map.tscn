@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://scenes/rift_portal.tscn" id="36_gkvsk"]
 [ext_resource type="PackedScene" uid="uid://bqq8iepubyq6c" path="res://scenes/villager.tscn" id="38_rvfxs"]
 [ext_resource type="PackedScene" uid="uid://cjnpdgl3bnlup" path="res://scenes/coin.tscn" id="40_51x6q"]
+[ext_resource type="PackedScene" path="res://scenes/supply_drone.tscn" id="99_drone"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rnjyy"]
 texture = ExtResource("3_60ykk")
@@ -409,3 +410,6 @@ position = Vector2(40, -39)
 
 [node name="coin_R50" parent="." unique_id=636787040 instance=ExtResource("40_51x6q")]
 position = Vector2(50, -39)
+
+[node name="SupplyDrone" parent="." unique_id=293335503 instance=ExtResource("99_drone")]
+position = Vector2(136, -312)

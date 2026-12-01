@@ -46,7 +46,7 @@ func _ready() -> void:
 	bar.visible = false
 	bar.draw.connect(_draw_bar)
 	add_child(bar)
-	slots.position.y = minf(SLOTS_Y, bar.position.y - 5)
+	slots.position.y = minf(SLOTS_Y, bar.position.y - 9) # clear of the HP bar
 
 
 ## Pixel bar: rows of 10 segments, 2x2 px each with a 1 px gap, inside a dark frame.
