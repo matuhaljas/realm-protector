@@ -15,7 +15,8 @@ const PORTAL_REACH := 8.0 # a leaving enemy this close to its portal goes throug
 const VANISH_TIME := 0.4
 const FELL_Y := 300.0 # below this it fell off the edge of the world
 const ICONS := {"coin": preload("res://assets/sprites/coin.png"),
-	"tool": preload("res://assets/sprites/item_tool.png"), "weapon": preload("res://assets/sprites/item_weapon.png")}
+	"tool": preload("res://assets/sprites/item_tool.png"), "weapon": preload("res://assets/sprites/item_weapon.png"),
+	"lifegem": preload("res://assets/sprites/lifegem.png")}
 
 var hp := 1
 var loot := "" # "", "coin", "tool" or "weapon"
@@ -94,9 +95,13 @@ func _nearest_portal() -> Node2D:
 	return best
 
 
-## Shrink and fade into the portal, then gone.
+## Shrink and fade into the portal, then gone. With the lifegem, the game is lost.
 func _vanish() -> void:
 	vanishing = true
+	if loot == "lifegem":
+		var screen := get_tree().get_first_node_in_group("game_over")
+		if screen:
+			screen.game_over()
 	velocity = Vector2.ZERO
 	var tw := create_tween().set_parallel()
 	tw.tween_property(self, "modulate:a", 0.0, VANISH_TIME)
@@ -109,17 +114,23 @@ func _town_x() -> float:
 	return town.global_position.x if town else 0.0
 
 
+## An NPC or the player just in front: jump at it.
 func _npc_ahead(dir: float) -> bool:
-	for n in get_tree().get_nodes_in_group("npc"):
+	for n in _targets():
 		var dx: float = (n.global_position.x - global_position.x) * dir
 		if dx > 0 and dx < JUMP_DISTANCE + 6 and absf(n.global_position.y - global_position.y) < 20:
 			return true
 	return false
 
 
-## Mid-jump: an NPC we land on drops what it has (see npc.gd hit_by_enemy).
+## NPCs and the player: what an enemy jumps at and robs.
+func _targets() -> Array:
+	return get_tree().get_nodes_in_group("npc") + get_tree().get_nodes_in_group("player")
+
+
+## Mid-jump: an NPC or the player we land on drops what it has (npc.gd / player.gd hit_by_enemy).
 func _rob_npc() -> void:
-	for n in get_tree().get_nodes_in_group("npc"):
+	for n in _targets():
 		if n.is_queued_for_deletion():
 			continue
 		var d: Vector2 = n.global_position - global_position
@@ -151,6 +162,8 @@ func take_damage(n: int) -> void:
 		var thing: RigidBody2D
 		if loot == "coin":
 			thing = load("res://scenes/coin.tscn").instantiate()
+		elif loot == "lifegem":
+			thing = load("res://scenes/lifegem.tscn").instantiate()
 		else:
 			thing = load("res://scenes/item_drop.tscn").instantiate()
 			thing.kind = loot

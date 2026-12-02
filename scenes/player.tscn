@@ -6,6 +6,10 @@
 [ext_resource type="Texture2D" uid="uid://cckxmtc3qqwru" path="res://assets/sprites/player_lean_0.png" id="4_qlg0r"]
 [ext_resource type="Texture2D" uid="uid://d3t76mdicfcl0" path="res://assets/sprites/player_lean_1.png" id="5_tuyoq"]
 [ext_resource type="PackedScene" path="res://scenes/coin_purse.tscn" id="9_purse"]
+[ext_resource type="Texture2D" uid="uid://de2xhp7q7heoq" path="res://assets/sprites/player_low_0.png" id="10_low0"]
+[ext_resource type="Texture2D" uid="uid://c2g5it72xhe1p" path="res://assets/sprites/player_low_1.png" id="11_low1"]
+[ext_resource type="Texture2D" uid="uid://cxo5xprbyec8r" path="res://assets/sprites/player_lean_low_0.png" id="12_leanlow0"]
+[ext_resource type="Texture2D" uid="uid://bgaadrxs27xft" path="res://assets/sprites/player_lean_low_1.png" id="13_leanlow1"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_bfc5r"]
 animations = [{
@@ -30,6 +34,28 @@ animations = [{
 "loop": 1,
 "name": &"move",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_low0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_low1")
+}],
+"loop": 1,
+"name": &"idle_low",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_leanlow0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_leanlow1")
+}],
+"loop": 1,
+"name": &"move_low",
+"speed": 5.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dldcb"]
@@ -53,4 +79,5 @@ shape = SubResource("RectangleShape2D_dldcb")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=497019847]
 
-[node name="CoinPurse" parent="HUD" instance=ExtResource("9_purse")]
+[node name="CoinPurse" parent="HUD" unique_id=903784054 instance=ExtResource("9_purse")]
+anchors_preset = 0

@@ -64,9 +64,10 @@ If you run it, give it a scratch folder.
 | coin (world) | 6×6 (4×4 after outline removal) |
 | purse coin frames | 9×9, strip of 8 |
 | wall wood / lvl 1 / 3 / 4 | 34×40 / 34×40 / 34×56 / 34×64 |
-| turret / lvl 2 | 26×58 / 26×66 |
+| turret lvl 1 (scrap) / lvl 2 / lvl 3 | 26×44 / 26×58 (`turret.png`) / 26×66 (`turret_lvl2.png`) |
 | tree (oak / pine / dead) | 48×60 / 32×70 / 42×54 |
 | stand | 40×54 |
+| chest (closed / open) | 22×20 |
 | town center lvl 1 / 2 | 64×44 / 112×56 |
 | dome / dome lvl 2 | 150×68 / 150×80 |
 | rubble pieces | 11–16 wide, 4–9 high |
@@ -139,4 +140,7 @@ if you need changes, and save the new scripts here.
 | `item_tool/weapon.png`, `bullet.png` | a few pixels set by hand |
 | `vagrant_camp_0/1.png` | tarp lean-to, bedroll, pot, fire (2 flame frames) |
 | `wall_wood.png` | **script kept:** `tools/art/wall_wood.py`. Narrow scrap barricade (about 20 px of art on a 34×40 canvas): posts, nailed planks, X brace, rusty patch |
+| `chest_closed.png`, `chest_open.png` | **script kept:** `tools/art/chest.py`. Metal supply locker 22×20: hazard stripe, red lock light; open = lid up, cyan light, gold inside |
+| `player_low_0/1.png`, `player_lean_low_0/1.png`, `lifegem.png` | **script kept:** `tools/art/player_low_power.py`. Low power = derived from the player frames by colour mapping (crown gem -> gold, platform orange and flame -> rust, cyan nose light -> slate). Lifegem: 5×6 crystal, `GEM` ramp |
+| `turret_scrap.png`, `lock.png` | **script kept:** `tools/art/turret_scrap.py`. Turret lvl 1: wooden A-frame scaffold, plank platform, scrap gun box with pipe barrel (faces right). Padlock 7×8 for locked upgrades |
 | all outlined sprites | outer outline removed with `strip_outline()` (run once only) |

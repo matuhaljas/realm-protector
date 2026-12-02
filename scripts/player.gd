@@ -1,13 +1,28 @@
 extends CharacterBody2D
 
 
-const SPEED = 300.0
+const WALK_SPEED := 150.0
+## Hold Shift to sprint. Stamina lasts SPRINT_TIME seconds and refills at the same rate.
+const SPRINT_SPEED := 250.0
+const SPRINT_TIME := 5.0
+## After stamina runs out, sprint starts again only at this much stamina, so holding Shift
+## at 0 does not switch between walk and sprint every frame.
+const SPRINT_RESTART := 1.0
 
 ## Coins the purse holds. Coins over this fall out of the player.
 const CAPACITY := 40
 const COIN_SCENE := preload("res://scenes/coin.tscn")
+const LIFEGEM_SCENE := preload("res://scenes/lifegem.tscn")
+## Without the lifegem the hover platform runs in low power: walk and sprint at this factor.
+const LOW_POWER_SPEED := 0.5
+## Seconds after an enemy hit in which more hits do nothing.
+const HIT_COOLDOWN := 1.0
 
 var coins := 3 # testing-phase start
+var stamina := SPRINT_TIME
+var exhausted := false
+var has_lifegem := true
+var hit_cooldown := 0.0
 ## Buildings and trees the player overlaps. They add and remove themselves.
 var nearby: Array[Area2D] = []
 ## The one that shows its slots and takes coins: the usable one nearest along x.
@@ -32,11 +47,33 @@ func add_coins(n: int) -> void:
 
 ## A coin falls out of the player: tossed up and sideways, and not picked up again for a moment.
 func _drop_coin() -> void:
-	var coin: RigidBody2D = COIN_SCENE.instantiate()
-	coin.pickup_delay = 1.0
-	get_parent().add_child.call_deferred(coin)
-	coin.position = global_position + Vector2(0, -30)
-	coin.linear_velocity = Vector2(randf_range(-90, 90), randf_range(-220, -150))
+	_toss(COIN_SCENE.instantiate())
+
+
+## Throw a coin or the lifegem out of the player; it cannot be picked up for 1 s.
+func _toss(thing: RigidBody2D) -> void:
+	thing.pickup_delay = 1.0
+	get_parent().add_child.call_deferred(thing)
+	thing.position = global_position + Vector2(0, -30)
+	thing.linear_velocity = Vector2(randf_range(-90, 90), randf_range(-220, -150))
+
+
+## An enemy jumped at the player: lose one coin, or the lifegem when there are no coins.
+func hit_by_enemy() -> void:
+	if hit_cooldown > 0:
+		return
+	hit_cooldown = HIT_COOLDOWN
+	if coins > 0:
+		add_coins(-1)
+		_drop_coin()
+	elif has_lifegem:
+		set_lifegem(false)
+		_toss(LIFEGEM_SCENE.instantiate())
+
+
+## With the lifegem: full speed and normal sprites. Without: low power (half speed, dim platform).
+func set_lifegem(on: bool) -> void:
+	has_lifegem = on
 
 
 ## Tap E (shorter than Building.PAY_DELAY): drop one coin in front of the player, also next to
@@ -66,6 +103,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if e_held >= 0:
 		e_held += delta
+	hit_cooldown = maxf(hit_cooldown - delta, 0.0)
+
+
+## Uses up stamina while sprinting, refills it otherwise. True while the player sprints.
+# ponytail: hardcoded Shift key, like E; move to an Input Map action if controller support is needed.
+func _sprinting(moving: bool, delta: float) -> bool:
+	if exhausted and stamina >= SPRINT_RESTART:
+		exhausted = false
+	var sprinting := moving and not exhausted and stamina > 0 and Input.is_physical_key_pressed(KEY_SHIFT)
+	if sprinting:
+		stamina = maxf(stamina - delta, 0.0)
+		exhausted = stamina == 0.0
+	else:
+		stamina = minf(stamina + delta, SPRINT_TIME)
+	return sprinting
 
 
 func _physics_process(delta: float) -> void:
@@ -76,14 +128,16 @@ func _physics_process(delta: float) -> void:
 	# Get the input direction and handle the movement/deceleration.
 	# As good practice, you should replace UI actions with custom gameplay actions.
 	var direction := Input.get_axis("ui_left", "ui_right")
+	var sprinting := _sprinting(direction != 0, delta)
+	var power := 1.0 if has_lifegem else LOW_POWER_SPEED
 	if direction:
-		velocity.x = direction * SPEED
+		velocity.x = direction * (SPRINT_SPEED if sprinting else WALK_SPEED) * power
 		$AnimatedSprite2D.flip_h = direction < 0 # keeps the last facing when the player stops
 	else:
-		velocity.x = move_toward(velocity.x, 0, SPEED)
+		velocity.x = move_toward(velocity.x, 0, WALK_SPEED)
 
 	move_and_slide()
-	$AnimatedSprite2D.play("move" if velocity.x != 0 else "idle")
+	$AnimatedSprite2D.play(("move" if velocity.x != 0 else "idle") + ("" if has_lifegem else "_low"))
 
 	focus = null
 	for n in nearby:

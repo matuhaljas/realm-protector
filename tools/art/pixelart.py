@@ -37,6 +37,7 @@ OR, OR2 = H("#f08a24"), H("#ffb347")
 RED, CRIM = H("#ff3b3b"), H("#8e1e3a")
 SK, SK2 = H("#e3a57a"), H("#b9744f")                                           # skin / tan leather
 SILVER = [H("#9a97a0"), H("#c8d0dc"), H("#e8edf4"), H("#ffffff")]
+GEM = [CRIM, H("#c23552"), RED, H("#ffc2c2")]                                   # crown gem / lifegem
 
 
 class Canvas:

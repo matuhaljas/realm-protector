@@ -22,7 +22,6 @@ func _finish() -> void:
 	marked = true
 	_clear_slots() # the coin is spent, so the 2 s drop rule must not give it back
 	$AnimatedSprite2D.play("cut")
-	set_progress(0.0)
 
 
 func needs_work() -> bool:
@@ -31,7 +30,6 @@ func needs_work() -> bool:
 
 func work(delta: float) -> void:
 	cut_progress += delta
-	set_progress(cut_progress / CUT_TIME)
 	if cut_progress >= CUT_TIME:
 		_spawn_coins(1 if randf() < ONE_COIN_CHANCE else 2, global_position + Vector2(0, -20))
 		queue_free()

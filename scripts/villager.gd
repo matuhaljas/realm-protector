@@ -4,6 +4,7 @@ extends "res://scripts/npc.gd"
 
 const LOOK_EVERY := 0.5 # seconds between looks for a free item
 const TAKE_DISTANCE := 6.0
+const RUN_MULT := 2.0 # runs this much faster to a free tool or weapon
 
 var stand: Node2D = null # the stand or dropped item we claimed
 var look_timer := 0.0
@@ -26,6 +27,7 @@ func _walk(delta: float) -> void:
 			look_timer = LOOK_EVERY
 			_claim_nearest_stand()
 		if stand == null:
+			sprite.speed_scale = 1.0
 			super(delta)
 			return
 	var dx := stand.global_position.x - global_position.x
@@ -36,7 +38,8 @@ func _walk(delta: float) -> void:
 		become(job)
 		return
 	idle = 0.0
-	velocity.x = signf(dx) * speed
+	velocity.x = signf(dx) * speed * RUN_MULT
+	sprite.speed_scale = RUN_MULT # faster steps
 	sprite.flip_h = dx < 0
 	sprite.play()
 

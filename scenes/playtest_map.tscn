@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://b8dwc2y5rdeyd" path="res://scenes/weapon_stand.tscn" id="16_3xnpw"]
 [ext_resource type="Script" uid="uid://d1my0bv3wtt0y" path="res://scripts/water.gd" id="18_i0311"]
 [ext_resource type="Script" uid="uid://bf6xc5k7v84ru" path="res://scripts/waves.gd" id="19_nfuwq"]
+[ext_resource type="PackedScene" path="res://scenes/chest.tscn" id="24_rnivm"]
 [ext_resource type="PackedScene" uid="uid://davjk7ix5l8ms" path="res://scenes/wall.tscn" id="28_0m3cp"]
 [ext_resource type="PackedScene" uid="uid://ya4q8w0mba42" path="res://scenes/scrap_pile.tscn" id="29_2r0yx"]
 [ext_resource type="PackedScene" uid="uid://cxfvk1a7rf3no" path="res://scenes/tree_oak.tscn" id="30_xfypu"]
@@ -23,6 +24,7 @@
 [ext_resource type="PackedScene" uid="uid://bqq8iepubyq6c" path="res://scenes/villager.tscn" id="38_rvfxs"]
 [ext_resource type="PackedScene" uid="uid://cjnpdgl3bnlup" path="res://scenes/coin.tscn" id="40_51x6q"]
 [ext_resource type="PackedScene" path="res://scenes/supply_drone.tscn" id="99_drone"]
+[ext_resource type="Script" path="res://scripts/game_over.gd" id="98_gameover"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rnjyy"]
 texture = ExtResource("3_60ykk")
@@ -245,9 +247,6 @@ position = Vector2(506, 15)
 [node name="tree_pine_L1125" parent="." unique_id=537505065 instance=ExtResource("32_ft5y2")]
 position = Vector2(-1125, 7)
 
-[node name="tree_pine_L1126" parent="." unique_id=1278021671 instance=ExtResource("32_ft5y2")]
-position = Vector2(-1029, 8)
-
 [node name="tree_pine_L1127" parent="." unique_id=775345634 instance=ExtResource("32_ft5y2")]
 position = Vector2(-901, 5)
 
@@ -413,3 +412,12 @@ position = Vector2(50, -39)
 
 [node name="SupplyDrone" parent="." unique_id=293335503 instance=ExtResource("99_drone")]
 position = Vector2(136, -312)
+
+[node name="Chest" parent="." unique_id=1367652464 instance=ExtResource("24_rnivm")]
+position = Vector2(-1355, 3)
+
+[node name="Chest2" parent="." unique_id=974389341 instance=ExtResource("24_rnivm")]
+position = Vector2(1322, 4)
+
+[node name="GameOver" type="CanvasLayer" parent="."]
+script = ExtResource("98_gameover")

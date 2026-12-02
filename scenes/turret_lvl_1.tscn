@@ -1,35 +1,35 @@
-[gd_scene format=3 uid="uid://weyhtqd8ydwa"]
+[gd_scene format=3]
 
-[ext_resource type="Texture2D" uid="uid://dr1w7lau1h2qw" path="res://assets/sprites/turret.png" id="1_7rnvw"]
-
+[ext_resource type="Texture2D" uid="uid://dp5ommwna7ru6" path="res://assets/sprites/turret_scrap.png" id="1_tex"]
 [ext_resource type="Script" path="res://scripts/turret.gd" id="b_script"]
-[ext_resource type="PackedScene" path="res://scenes/turret_lvl_2.tscn" id="b_next"]
+[ext_resource type="PackedScene" uid="uid://weyhtqd8ydwa" path="res://scenes/turret_lvl_2.tscn" id="b_next"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_uvhfp"]
-size = Vector2(32, 71)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_turret"]
+size = Vector2(26, 44)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_ho5u4"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_turret"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("1_7rnvw")
+"texture": ExtResource("1_tex")
 }],
 "loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
 
-[node name="Turret_lvl_1" type="Area2D" unique_id=1298786085]
+[node name="Turret_lvl_1" type="Area2D"]
 scale = Vector2(1.5, 1.5)
 script = ExtResource("b_script")
-cost = 9
+cost = 5
 next_level = ExtResource("b_next")
 build_time = 20.0
+town_level_needed = 3
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1489923779]
-position = Vector2(0, -28.5)
-shape = SubResource("RectangleShape2D_uvhfp")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -22)
+shape = SubResource("RectangleShape2D_turret")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=325011963]
-position = Vector2(0, -28)
-sprite_frames = SubResource("SpriteFrames_ho5u4")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -22)
+sprite_frames = SubResource("SpriteFrames_turret")

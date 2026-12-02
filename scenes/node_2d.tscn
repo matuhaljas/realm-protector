@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://cjnpdgl3bnlup" path="res://scenes/coin.tscn" id="4_4vge2"]
 [ext_resource type="PackedScene" uid="uid://ya4q8w0mba42" path="res://scenes/scrap_pile.tscn" id="5_04qyp"]
 [ext_resource type="PackedScene" uid="uid://bto56jub0ppfr" path="res://scenes/wall_lvl_4.tscn" id="6_fws66"]
-[ext_resource type="PackedScene" uid="uid://weyhtqd8ydwa" path="res://scenes/turret_lvl_1.tscn" id="7_hh0fu"]
+[ext_resource type="PackedScene" uid="uid://weyhtqd8ydwa" path="res://scenes/turret_lvl_2.tscn" id="7_hh0fu"]
 [ext_resource type="PackedScene" uid="uid://cxfvk1a7rf3no" path="res://scenes/tree_oak.tscn" id="8_hh0fu"]
 [ext_resource type="PackedScene" uid="uid://cjpcgsgye76e0" path="res://scenes/tree_pine.tscn" id="9_3m5ht"]
 [ext_resource type="Texture2D" uid="uid://bwvp6ulhhuxil" path="res://assets/sprites/sky_day.png" id="11_08kqv"]
@@ -24,6 +24,7 @@
 [ext_resource type="Script" uid="uid://bf6xc5k7v84ru" path="res://scripts/waves.gd" id="24_waves"]
 [ext_resource type="PackedScene" uid="uid://bvf7herb756um" path="res://scenes/vagrant_camp.tscn" id="25_camp"]
 [ext_resource type="PackedScene" path="res://scenes/supply_drone.tscn" id="99_drone"]
+[ext_resource type="Script" path="res://scripts/game_over.gd" id="98_gameover"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rnjyy"]
 texture = ExtResource("2_4dvvg")
@@ -74,7 +75,7 @@ position = Vector2(-374, 5)
 [node name="Wall_lvl_4" parent="." unique_id=1233691320 instance=ExtResource("6_fws66")]
 position = Vector2(308, 3)
 
-[node name="Turret_lvl_1" parent="." unique_id=156992058 instance=ExtResource("7_hh0fu")]
+[node name="Turret_lvl_2" parent="." unique_id=156992058 instance=ExtResource("7_hh0fu")]
 position = Vector2(366, 5)
 
 [node name="tree_oak" parent="." unique_id=120850740 instance=ExtResource("8_hh0fu")]
@@ -169,3 +170,6 @@ z_index = 1
 position = Vector2(-700, 5)
 
 [node name="SupplyDrone" parent="." instance=ExtResource("99_drone")]
+
+[node name="GameOver" type="CanvasLayer" parent="."]
+script = ExtResource("98_gameover")

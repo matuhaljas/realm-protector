@@ -7,6 +7,8 @@ extends Area2D
 @export var next_level: PackedScene
 ## Seconds a builder has to work after paying before the upgrade happens. 0 = instant.
 @export var build_time := 0.0
+## Town center level needed before this building can be upgraded. 0 = never locked.
+@export var town_level_needed := 0
 
 const SECONDS_PER_COIN := 0.25
 ## Hold E this long before the first coin goes in. A shorter tap drops a coin instead (player.gd).
@@ -18,6 +20,7 @@ const SLOTS_Y := -72.0
 const EMPTY := Color(0.6, 0.6, 0.65, 0.55)
 const PLATE := Color(0.086, 0.075, 0.122, 0.35) # faint dark plate behind the slots
 const COIN_TEX := preload("res://assets/sprites/coin.png")
+const LOCK_TEX := preload("res://assets/sprites/lock.png")
 const COIN_SCENE := preload("res://scenes/coin.tscn")
 const DROP_AFTER := 2.0 # seconds without a new coin before an unfinished payment falls out
 
@@ -27,14 +30,13 @@ var hold := -PAY_DELAY
 var since_last_coin := 0.0
 var armed := false # E must be released once, so one long press does not chain upgrades.
 var slots := Node2D.new()
+## Padlock over a building whose upgrade the town center level still locks.
+var lock_icon := Sprite2D.new()
 ## Paid and waiting for / being built by a builder.
 var under_construction := false
 var build_progress := 0.0
 ## The builder that claimed this job (one builder per job).
 var worker: Node = null
-## Work progress 0..1 shown as a small yellow bar; below 0 = hidden.
-var progress := -1.0
-var progress_bar := Node2D.new()
 
 
 func _ready() -> void:
@@ -51,22 +53,12 @@ func _ready() -> void:
 	slots.draw.connect(_draw_plate)
 	add_child(slots)
 	_build_slots()
+	lock_icon.texture = LOCK_TEX
+	lock_icon.position = slots.position
+	lock_icon.scale = slots.scale
+	lock_icon.visible = false
+	add_child(lock_icon)
 	add_to_group("workable")
-	progress_bar.position.y = slots.position.y + 4
-	progress_bar.draw.connect(_draw_progress)
-	add_child(progress_bar)
-
-
-func _draw_progress() -> void:
-	if progress < 0:
-		return
-	progress_bar.draw_rect(Rect2(-13, 0, 26, 4), Color("#16131f"))
-	progress_bar.draw_rect(Rect2(-12, 1, 24 * clampf(progress, 0, 1), 2), Color("#ffd84a"))
-
-
-func set_progress(value: float) -> void:
-	progress = value
-	progress_bar.queue_redraw()
 
 
 ## Builder jobs: true while there is work here for a builder.
@@ -77,7 +69,6 @@ func needs_work() -> bool:
 ## A builder standing here works for `delta` seconds.
 func work(delta: float) -> void:
 	build_progress += delta
-	set_progress(build_progress / build_time)
 	if build_progress >= build_time:
 		_complete()
 
@@ -103,7 +94,24 @@ func _build_slots() -> void:
 
 ## True when the player may put coins in right now. A tree on top blocks upgrades.
 func can_interact() -> bool:
-	return next_level != null and not under_construction and not get_overlapping_areas().any(func(a): return a.is_in_group("tree"))
+	return next_level != null and not under_construction and not locked() and not get_overlapping_areas().any(func(a): return a.is_in_group("tree"))
+
+
+## The town center is not far enough yet for this upgrade.
+func locked() -> bool:
+	return town_level(get_tree()) < town_level_needed
+
+
+## Level of the town center: 0 while broken, then 1..4.
+# ponytail: reads the level from the scene file name (town_center_lvlN); add an @export level to the
+# town center scenes if those names change.
+static func town_level(tree: SceneTree) -> int:
+	for t in tree.get_nodes_in_group("town_center"):
+		if t.is_queued_for_deletion():
+			continue
+		var file: String = t.scene_file_path.get_file().get_basename()
+		return file.trim_prefix("town_center_lvl").to_int() if file.begins_with("town_center_lvl") else 0
+	return 0
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -126,6 +134,7 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	var focused: bool = player != null and player.focus == self
 	slots.visible = focused
+	lock_icon.visible = player != null and next_level != null and not under_construction and locked()
 	if paid > 0:
 		since_last_coin += delta
 		if since_last_coin >= DROP_AFTER:
@@ -173,7 +182,6 @@ func _finish() -> void:
 	if build_time > 0 and next_level:
 		under_construction = true
 		_clear_slots()
-		set_progress(0.0)
 		return
 	_complete()
 

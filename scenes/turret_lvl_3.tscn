@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://cmbig7v5bkqy5" path="res://assets/sprites/turret_lvl2.png" id="1_tex"]
+[ext_resource type="Script" path="res://scripts/turret.gd" id="b_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uvhfp"]
+size = Vector2(32, 71)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_t2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_tex")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Turret_lvl_3" type="Area2D"]
+scale = Vector2(1.5, 1.5)
+script = ExtResource("b_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -28.5)
+shape = SubResource("RectangleShape2D_uvhfp")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -32)
+sprite_frames = SubResource("SpriteFrames_t2")

@@ -35,6 +35,7 @@ max_hp = 5
 level = 1
 next_level = ExtResource("b_next")
 build_time = 20.0
+town_level_needed = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -28.5)

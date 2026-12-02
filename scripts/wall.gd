@@ -58,6 +58,11 @@ func _draw_bar() -> void:
 		bar.draw_rect(Rect2(at, Vector2(2, 2)), BAR_FULL if i < hp else BAR_EMPTY)
 
 
+## A broken wall can always be rebuilt; only the upgrade waits for the town center.
+func locked() -> bool:
+	return not broken and super()
+
+
 func can_interact() -> bool:
 	if broken:
 		return not rebuild_paid # pay the rebuild once; then it waits for a builder
