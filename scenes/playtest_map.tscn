@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://scenes/supply_drone.tscn" id="99_drone"]
 [ext_resource type="Script" path="res://scripts/game_over.gd" id="98_gameover"]
 [ext_resource type="Script" path="res://scripts/tutorial.gd" id="97_tutorial"]
+[ext_resource type="Script" path="res://scripts/back_wall.gd" id="96_backwall"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rnjyy"]
 texture = ExtResource("3_60ykk")
@@ -428,3 +429,6 @@ script = ExtResource("97_tutorial")
 
 [node name="GameOver" type="CanvasLayer" parent="."]
 script = ExtResource("98_gameover")
+
+[node name="BackWall" type="Node2D" parent="."]
+script = ExtResource("96_backwall")
