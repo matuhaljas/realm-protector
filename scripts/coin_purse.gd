@@ -40,6 +40,7 @@ func _ready() -> void:
 	offset_top = 4
 	offset_right = 10 + VIEW.x * view_scale
 	offset_bottom = 4 + VIEW.y * view_scale
+	pivot_offset = Vector2(VIEW * view_scale) / 2.0
 
 	viewport.size = VIEW
 	viewport.transparent_bg = true
@@ -83,6 +84,8 @@ func _segments(xy: Array, offset: Vector2) -> CollisionShape2D:
 
 
 func set_count(n: int) -> void:
+	if n < target:
+		Juice.squish(self, 0.15, 0.3) # the purse flinches when coins are spent
 	target = n
 	# spent coins come off the top of the pile right away
 	while coins.get_child_count() > target:

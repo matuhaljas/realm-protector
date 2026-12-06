@@ -98,6 +98,7 @@ func _finish() -> void:
 		return
 	# rebuild paid: now a builder has to hammer it back up (see work)
 	rebuild_paid = true
+	Juice.squish_planted(sprite, 0.15, 0.4)
 	_clear_slots()
 
 

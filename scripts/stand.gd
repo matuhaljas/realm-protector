@@ -28,6 +28,8 @@ func can_interact() -> bool:
 func _finish() -> void:
 	items += 1
 	_show_items()
+	Juice.squish_planted($AnimatedSprite2D, 0.2, 0.4)
+	Juice.burst(get_parent(), global_position + Vector2(0, -20), Juice.GOLD, 12, 90.0)
 	_clear_slots()
 
 
