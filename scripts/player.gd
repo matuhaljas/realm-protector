@@ -17,6 +17,12 @@ const LIFEGEM_SCENE := preload("res://scenes/lifegem.tscn")
 const LOW_POWER_SPEED := 0.5
 ## Seconds after an enemy hit in which more hits do nothing.
 const HIT_COOLDOWN := 1.0
+## Speed gained / lost per second, so starting and stopping glide instead of snapping.
+const ACCEL := 1100.0
+const DECEL := 1400.0
+## Half the collider width (24 px * 1.5 scale): keeps the whole player over the ground.
+const HALF_WIDTH := 18.0
+const SPRITE_Y := -18.0
 
 var coins := 3 # testing-phase start
 var stamina := SPRINT_TIME
@@ -30,14 +36,30 @@ var focus: Area2D = null
 ## Seconds E has been held (game time, like the building's pay timer); below 0 = E is up.
 ## A release before Building.PAY_DELAY is a tap.
 var e_held := -1.0
+## Left and right end of the ground (global x). The player cannot hover past them.
+var map_left := -INF
+var map_right := INF
+var bob_time := 0.0
 
 
 func _ready() -> void:
 	add_coins(0)
+	var ground := get_parent().get_node_or_null("TileMapLayer") as TileMapLayer
+	if ground:
+		var cells := ground.get_used_rect()
+		var half_tile := ground.tile_set.tile_size.x / 2.0
+		map_left = ground.to_global(ground.map_to_local(cells.position)).x - half_tile
+		map_right = ground.to_global(ground.map_to_local(cells.end - Vector2i.ONE)).x + half_tile
+		var cam := get_node_or_null("Camera2D") as Camera2D
+		if cam:
+			cam.limit_left = int(map_left)
+			cam.limit_right = int(map_right)
 
 
 func add_coins(n: int) -> void:
 	coins += n
+	if n != 0:
+		Juice.squish($AnimatedSprite2D, 0.18 if n < 0 else 0.1, 0.3)
 	if coins > CAPACITY:
 		for i in coins - CAPACITY:
 			_drop_coin()
@@ -130,14 +152,25 @@ func _physics_process(delta: float) -> void:
 	var direction := Input.get_axis("ui_left", "ui_right")
 	var sprinting := _sprinting(direction != 0, delta)
 	var power := 1.0 if has_lifegem else LOW_POWER_SPEED
+	var sprite: AnimatedSprite2D = $AnimatedSprite2D
 	if direction:
-		velocity.x = direction * (SPRINT_SPEED if sprinting else WALK_SPEED) * power
-		$AnimatedSprite2D.flip_h = direction < 0 # keeps the last facing when the player stops
+		var target := direction * (SPRINT_SPEED if sprinting else WALK_SPEED) * power
+		velocity.x = move_toward(velocity.x, target, ACCEL * delta)
+		sprite.flip_h = direction < 0 # keeps the last facing when the player stops
 	else:
-		velocity.x = move_toward(velocity.x, 0, WALK_SPEED)
+		velocity.x = move_toward(velocity.x, 0, DECEL * delta)
 
 	move_and_slide()
-	$AnimatedSprite2D.play(("move" if velocity.x != 0 else "idle") + ("" if has_lifegem else "_low"))
+	# The ground ends: stop at the edge instead of hovering off the map.
+	var x := clampf(global_position.x, map_left + HALF_WIDTH, map_right - HALF_WIDTH)
+	if x != global_position.x:
+		global_position.x = x
+		velocity.x = 0
+	sprite.play(("move" if absf(velocity.x) > 5 else "idle") + ("" if has_lifegem else "_low"))
+	# Hover platform: a gentle bob, and a lean into the direction of travel.
+	bob_time += delta
+	sprite.position.y = SPRITE_Y + sin(bob_time * 4.0) * 1.0
+	sprite.rotation = lerpf(sprite.rotation, velocity.x / SPRINT_SPEED * 0.08, 10 * delta)
 
 	focus = null
 	for n in nearby:

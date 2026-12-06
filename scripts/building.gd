@@ -150,7 +150,11 @@ func _process(delta: float) -> void:
 	while hold >= 0 and paid < cost and player.coins > 0:
 		hold -= SECONDS_PER_COIN
 		player.add_coins(-1)
-		slots.get_child(paid).modulate = Color.WHITE
+		var slot: Sprite2D = slots.get_child(paid)
+		slot.modulate = Color.WHITE
+		Juice.squish(slot, 0.45, 0.25)
+		Juice.burst(get_parent(), slot.global_position, Juice.GOLD, 5, 50.0)
+		Juice.squish_planted(get_node_or_null("AnimatedSprite2D"), 0.06, 0.25)
 		paid += 1
 		since_last_coin = 0.0
 	if paid == cost:
@@ -181,6 +185,7 @@ func _spawn_coins(n: int, at: Vector2) -> void:
 func _finish() -> void:
 	if build_time > 0 and next_level:
 		under_construction = true
+		Juice.squish_planted(get_node_or_null("AnimatedSprite2D"), 0.15, 0.4)
 		_clear_slots()
 		return
 	_complete()
@@ -192,4 +197,9 @@ func _complete() -> void:
 	next.position = position
 	next.z_index = z_index
 	get_parent().add_child(next)
+	# the new level pops up out of the ground
+	Juice.squish_planted(next.get_node_or_null("AnimatedSprite2D"), 0.3, 0.5)
+	Juice.burst(get_parent(), global_position + Vector2(0, -20), Juice.GOLD, 18, 120.0)
+	Juice.burst(get_parent(), global_position, Color(0.75, 0.68, 0.55), 12, 60.0) # dust
+	Juice.shake(self, 3.0, 0.3)
 	queue_free()

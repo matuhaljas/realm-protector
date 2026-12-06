@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" uid="uid://cjnpdgl3bnlup" path="res://scenes/coin.tscn" id="40_51x6q"]
 [ext_resource type="PackedScene" path="res://scenes/supply_drone.tscn" id="99_drone"]
 [ext_resource type="Script" path="res://scripts/game_over.gd" id="98_gameover"]
+[ext_resource type="Script" path="res://scripts/tutorial.gd" id="97_tutorial"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rnjyy"]
 texture = ExtResource("3_60ykk")
@@ -53,6 +54,9 @@ position = Vector2(0, -30.666668)
 scale = Vector2(0.6666667, 0.6666667)
 zoom = Vector2(2, 2)
 limit_bottom = 98
+limit_smoothed = true
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=963908169]
 z_index = 2
@@ -418,6 +422,9 @@ position = Vector2(-1355, 3)
 
 [node name="Chest2" parent="." unique_id=974389341 instance=ExtResource("24_rnivm")]
 position = Vector2(1322, 4)
+
+[node name="Tutorial" type="CanvasLayer" parent="."]
+script = ExtResource("97_tutorial")
 
 [node name="GameOver" type="CanvasLayer" parent="."]
 script = ExtResource("98_gameover")

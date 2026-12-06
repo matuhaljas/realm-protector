@@ -13,7 +13,7 @@ func _ready() -> void:
 	collision_mask = 2 | 4 | 8 # ground, wall_block, enemy
 	var shape := CollisionShape2D.new()
 	shape.shape = CircleShape2D.new()
-	shape.shape.radius = 1.5
+	shape.shape.radius = 2.5 # a little forgiving, so a close shot still counts
 	add_child(shape)
 	var s := Sprite2D.new()
 	s.texture = TEX

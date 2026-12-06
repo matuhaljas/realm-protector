@@ -25,4 +25,5 @@ func _physics_process(delta: float) -> void:
 		return
 	if player and player.coins < player.CAPACITY:
 		player.add_coins(1)
+		Juice.burst(get_parent(), global_position, Juice.GOLD, 4, 40.0)
 		queue_free()
