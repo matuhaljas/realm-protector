@@ -23,6 +23,13 @@ const DECEL := 1400.0
 ## Half the collider width (24 px * 1.5 scale): keeps the whole player over the ground.
 const HALF_WIDTH := 18.0
 const SPRITE_Y := -18.0
+## Stamina bar over the head, in world pixels (same pixel style as the wall HP bar).
+const BAR_WIDTH := 20.0
+const BAR_Y := -40.0 # player-local, just above the sprite
+const BAR_FRAME := Color("#16131f")
+const BAR_FULL := Color("#e8c547")
+const BAR_TIRED := Color("#d94a3a") # after running out, until sprint is allowed again
+const BAR_EMPTY := Color("#3a3a44")
 
 var coins := 3 # testing-phase start
 var stamina := SPRINT_TIME
@@ -40,10 +47,17 @@ var e_held := -1.0
 var map_left := -INF
 var map_right := INF
 var bob_time := 0.0
+## Shown only while stamina is below full.
+var stamina_bar := Node2D.new()
 
 
 func _ready() -> void:
 	add_coins(0)
+	stamina_bar.position.y = BAR_Y
+	stamina_bar.scale = Vector2.ONE / scale # 1 unit = 1 world pixel whatever the player's scale
+	stamina_bar.visible = false
+	stamina_bar.draw.connect(_draw_stamina)
+	add_child(stamina_bar)
 	var ground := get_parent().get_node_or_null("TileMapLayer") as TileMapLayer
 	if ground:
 		var cells := ground.get_used_rect()
@@ -142,15 +156,26 @@ func _sprinting(moving: bool, delta: float) -> bool:
 	return sprinting
 
 
+## 1 px dark frame around a fill that shrinks from the right.
+func _draw_stamina() -> void:
+	var x := -BAR_WIDTH / 2.0
+	stamina_bar.draw_rect(Rect2(x - 1, -1, BAR_WIDTH + 2, 4), BAR_FRAME)
+	stamina_bar.draw_rect(Rect2(x, 0, BAR_WIDTH, 2), BAR_EMPTY)
+	stamina_bar.draw_rect(Rect2(x, 0, BAR_WIDTH * stamina / SPRINT_TIME, 2), BAR_TIRED if exhausted else BAR_FULL)
+
+
 func _physics_process(delta: float) -> void:
 	# Gravity keeps the player on the ground.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	# Get the input direction and handle the movement/deceleration.
-	# As good practice, you should replace UI actions with custom gameplay actions.
-	var direction := Input.get_axis("ui_left", "ui_right")
+	# Arrow keys (ui_left/right) or A/D. Physical keys, so A/D sit in the same place on AZERTY.
+	var direction := clampf(Input.get_axis("ui_left", "ui_right")
+			+ float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), -1.0, 1.0)
 	var sprinting := _sprinting(direction != 0, delta)
+	stamina_bar.visible = stamina < SPRINT_TIME
+	if stamina_bar.visible:
+		stamina_bar.queue_redraw()
 	var power := 1.0 if has_lifegem else LOW_POWER_SPEED
 	var sprite: AnimatedSprite2D = $AnimatedSprite2D
 	if direction:

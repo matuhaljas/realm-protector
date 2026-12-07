@@ -19,6 +19,10 @@ const SLOT_SIZE := 1.8
 const SLOTS_Y := -72.0
 const EMPTY := Color(0.6, 0.6, 0.65, 0.55)
 const PLATE := Color(0.086, 0.075, 0.122, 0.35) # faint dark plate behind the slots
+## Little "E" key cap right of the slots: hold E to pay.
+const KEY_FACE := Color("#d8d4c8")
+const KEY_EDGE := Color("#8a8678")
+const KEY_GLYPH := Color("#16131f")
 const COIN_TEX := preload("res://assets/sprites/coin.png")
 const LOCK_TEX := preload("res://assets/sprites/lock.png")
 const COIN_SCENE := preload("res://scenes/coin.tscn")
@@ -73,10 +77,19 @@ func work(delta: float) -> void:
 		_complete()
 
 
-## Dark plate behind all slots, a thin 0.5 px edge around the coins (about 1 screen px).
+## Dark plate behind all slots, a thin 0.5 px edge around the coins (about 1 screen px),
+## and the E key cap to its right. The slots only show while the player stands here.
 func _draw_plate() -> void:
 	var w := cost * SLOT_SPACING - 1
 	slots.draw_rect(Rect2(-w / 2.0, -3.5, w, 7), PLATE)
+	var x := w / 2.0 + 2
+	slots.draw_rect(Rect2(x, -3.5, 7, 7), KEY_EDGE)
+	slots.draw_rect(Rect2(x, -3.5, 7, 6), KEY_FACE)
+	# pixel "E": a stem and three arms, 3x5
+	slots.draw_rect(Rect2(x + 2, -3, 1, 5), KEY_GLYPH)
+	slots.draw_rect(Rect2(x + 3, -3, 2, 1), KEY_GLYPH)
+	slots.draw_rect(Rect2(x + 3, -1, 1, 1), KEY_GLYPH)
+	slots.draw_rect(Rect2(x + 3, 1, 2, 1), KEY_GLYPH)
 
 
 ## One empty coin slot per coin of cost. Call again after cost changes.
