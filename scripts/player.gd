@@ -47,6 +47,8 @@ var e_held := -1.0
 var map_left := -INF
 var map_right := INF
 var bob_time := 0.0
+## Manning the town hall mortar (mortar.gd): no moving, no coin drops.
+var docked := false
 ## Shown only while stamina is below full.
 var stamina_bar := Node2D.new()
 
@@ -124,7 +126,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var tap := e_held >= 0 and e_held < Building.PAY_DELAY
 	e_held = -1.0
-	if tap and coins > 0:
+	if tap and coins > 0 and not docked:
 		add_coins(-1)
 		var coin: RigidBody2D = COIN_SCENE.instantiate()
 		coin.wait_for_exit = true
@@ -172,6 +174,8 @@ func _physics_process(delta: float) -> void:
 	# Arrow keys (ui_left/right) or A/D. Physical keys, so A/D sit in the same place on AZERTY.
 	var direction := clampf(Input.get_axis("ui_left", "ui_right")
 			+ float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), -1.0, 1.0)
+	if docked:
+		direction = 0.0 # the arrow keys aim the mortar
 	var sprinting := _sprinting(direction != 0, delta)
 	stamina_bar.visible = stamina < SPRINT_TIME
 	if stamina_bar.visible:
@@ -199,5 +203,5 @@ func _physics_process(delta: float) -> void:
 
 	focus = null
 	for n in nearby:
-		if n.can_interact() and (focus == null or absf(n.global_position.x - global_position.x) < absf(focus.global_position.x - global_position.x)):
+		if not docked and n.can_interact() and (focus == null or absf(n.global_position.x - global_position.x) < absf(focus.global_position.x - global_position.x)):
 			focus = n

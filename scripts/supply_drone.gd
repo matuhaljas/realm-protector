@@ -20,7 +20,7 @@ const FLY_HEIGHT := 400.0 # starts and leaves this far above the hover point: of
 
 var state := State.AWAY
 var countdown := -1.0 # below 0: not started; set to first_visit_delay when the repair is seen
-## HUD line under the coin purse: time until the next visit, or that it waits for day.
+## HUD line under the crypto wallet: time until the next visit, or that it waits for day.
 var hud := CanvasLayer.new()
 var timer_label := Label.new()
 
@@ -30,7 +30,7 @@ func _ready() -> void:
 	visible = false
 	slots.position.y = -22 # just above the drone sprite
 	# The layer draws in screen space and does not follow this node's `visible`.
-	timer_label.position = Vector2(16, 160)
+	timer_label.position = Vector2(16, 92) # under the wallet
 	timer_label.add_theme_font_size_override("font_size", 14)
 	timer_label.add_theme_color_override("font_color", Color("#ffe9a8"))
 	timer_label.add_theme_color_override("font_outline_color", Color.BLACK)

@@ -21,6 +21,8 @@ animations = [{
 [node name="Turret_lvl_1" type="Area2D"]
 scale = Vector2(1.5, 1.5)
 script = ExtResource("b_script")
+fire_range = 220.0
+reload_time = 1.5
 cost = 5
 next_level = ExtResource("b_next")
 build_time = 20.0

@@ -102,6 +102,14 @@ func _finish() -> void:
 	_clear_slots()
 
 
+func site_active() -> bool:
+	return super() or (broken and rebuild_paid)
+
+
+func site_progress() -> float:
+	return super() if under_construction else float(hp) / max_hp
+
+
 ## Builder jobs: building an upgrade, or (by day only) repairing a damaged or paid-for broken wall.
 func needs_work() -> bool:
 	if under_construction:

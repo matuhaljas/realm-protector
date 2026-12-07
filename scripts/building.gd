@@ -41,6 +41,9 @@ var under_construction := false
 var build_progress := 0.0
 ## The builder that claimed this job (one builder per job).
 var worker: Node = null
+## Construction site: scaffolding, hazard tape and a progress bar around the build, drawn in pixels.
+var site := Node2D.new()
+var site_rect := Rect2() # local px, bottom edge on the ground (y = 0)
 
 
 func _ready() -> void:
@@ -62,6 +65,10 @@ func _ready() -> void:
 	lock_icon.scale = slots.scale
 	lock_icon.visible = false
 	add_child(lock_icon)
+	site.visible = false
+	site.z_index = 1
+	site.draw.connect(_draw_site)
+	add_child(site)
 	add_to_group("workable")
 
 
@@ -144,7 +151,88 @@ func _exit_tree() -> void:
 		player.nearby.erase(self)
 
 
+## True while the construction site shows. Walls also show it while a paid rebuild waits.
+func site_active() -> bool:
+	return under_construction
+
+
+## 0..1, for the site's progress bar.
+func site_progress() -> float:
+	return build_progress / build_time if build_time > 0 else 0.0
+
+
+## Size of what is being built: the next level's sprite (in this node's pixels), else our own.
+func _site_size() -> Vector2:
+	var sprite := get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	var size := Vector2(24, 24)
+	if sprite and sprite.sprite_frames.has_animation("default"):
+		size = sprite.sprite_frames.get_frame_texture("default", 0).get_size()
+	if next_level and under_construction:
+		var next := next_level.instantiate()
+		var ns := next.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+		if ns and ns.sprite_frames.has_animation("default"):
+			size = size.max(ns.sprite_frames.get_frame_texture("default", 0).get_size() * next.scale / scale)
+		next.free()
+	return size
+
+
+## Show the site (it grows up out of the ground) or take it down.
+func _update_site() -> void:
+	var active := site_active()
+	if active and not site.visible:
+		var size := _site_size()
+		site_rect = Rect2(-size.x / 2.0 - 3, -size.y - 4, size.x + 6, size.y + 4)
+		site.visible = true
+		site.scale = Vector2(1, 0)
+		create_tween().tween_property(site, "scale:y", 1.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	elif not active and site.visible:
+		site.visible = false
+	if site.visible:
+		site.queue_redraw()
+
+
+## Poles every ~14 px, ledgers every 10 px, cross braces, hazard tape at the foot and a bar on top.
+func _draw_site() -> void:
+	var r := site_rect
+	var x0 := floorf(r.position.x)
+	var x1 := ceilf(r.end.x)
+	var top := floorf(r.position.y)
+	var pole := Color("#687896")
+	var pole_lit := Color("#a3b4cc")
+	var plank := Color("#93613a")
+	var plank_dark := Color("#6b4226")
+	var bays := maxi(1, roundi((x1 - x0) / 14.0))
+	var bay_w := (x1 - x0) / bays
+	var y := -10.0
+	var row := 0
+	while y > top:
+		site.draw_rect(Rect2(x0, y, x1 - x0, 2), plank)
+		site.draw_rect(Rect2(x0, y + 1, x1 - x0, 1), plank_dark)
+		for b in bays: # braces, alternating direction per row
+			var bx := x0 + b * bay_w
+			var a := Vector2(bx, y + 10) if (b + row) % 2 else Vector2(bx + bay_w, y + 10)
+			site.draw_line(a, Vector2(bx + bay_w - (a.x - bx), y + 2), Color(pole, 0.8), 1.0)
+		y -= 10.0
+		row += 1
+	for b in bays + 1:
+		var px := roundf(x0 + b * bay_w) - (1.0 if b == bays else 0.0)
+		site.draw_rect(Rect2(px, top, 2, -top), pole)
+		site.draw_rect(Rect2(px, top, 1, -top), pole_lit)
+	# hazard tape across the foot
+	for i in range(int(x0), int(x1), 4):
+		site.draw_rect(Rect2(i, -6, mini(2, int(x1) - i), 2), Color("#ffd84a"))
+		site.draw_rect(Rect2(i + 2, -6, mini(2, int(x1) - i - 2), 2), Color("#16131f"))
+	# progress bar above the scaffolding; pulses while it waits for a builder
+	var w := x1 - x0
+	var waiting := worker == null and site_progress() <= 0.0
+	var glow := 0.55 + 0.45 * sin(Time.get_ticks_msec() / 150.0) if waiting else 1.0
+	site.draw_rect(Rect2(x0, top - 5, w, 4), Color("#16131f"))
+	site.draw_rect(Rect2(x0 + 1, top - 4, w - 2, 2), Color("#3a3a44"))
+	site.draw_rect(Rect2(x0 + 1, top - 4, (w - 2) * clampf(site_progress(), 0, 1), 2), Color(Color("#5fe3f2"), glow))
+
+
 func _process(delta: float) -> void:
+	_update_site()
 	var focused: bool = player != null and player.focus == self
 	slots.visible = focused
 	lock_icon.visible = player != null and next_level != null and not under_construction and locked()
