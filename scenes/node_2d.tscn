@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" uid="uid://bvf7herb756um" path="res://scenes/vagrant_camp.tscn" id="25_camp"]
 [ext_resource type="PackedScene" path="res://scenes/supply_drone.tscn" id="99_drone"]
 [ext_resource type="Script" path="res://scripts/game_over.gd" id="98_gameover"]
+[ext_resource type="Script" path="res://scripts/tutorial.gd" id="97_tutorial"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rnjyy"]
 texture = ExtResource("2_4dvvg")
@@ -173,3 +174,6 @@ position = Vector2(-700, 5)
 
 [node name="GameOver" type="CanvasLayer" parent="."]
 script = ExtResource("98_gameover")
+
+[node name="Tutorial" type="CanvasLayer" parent="."]
+script = ExtResource("97_tutorial")

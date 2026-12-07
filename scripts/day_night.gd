@@ -69,6 +69,9 @@ func _ready() -> void:
 		bg.material = mat
 		night.material = mat # day and night image of a layer share the same haze
 		haze_materials.append(mat)
+	if not backgrounds.is_empty():
+		_extend_up(backgrounds[0])
+		_extend_up(night_sprites[0])
 
 	var layer := CanvasLayer.new() # own layer: not darkened by the night tint
 	layer.layer = 2
@@ -89,6 +92,22 @@ func _process(delta: float) -> void:
 		day += 1
 		_build_banner()
 	_update()
+
+
+## Stretch the sky image's top row of pixels far upward, so screens taller than 16:9 show sky
+## above the image instead of the gray clear color. A child sprite with the parent's material
+## and modulate, so it is drawn exactly like the sky, day and night.
+static func _extend_up(sky: Sprite2D) -> void:
+	const HEIGHT := 400.0 # in the sky's own pixels
+	var strip := Sprite2D.new()
+	strip.texture = sky.texture
+	strip.region_enabled = true
+	strip.region_rect = Rect2(0, 0, sky.texture.get_width(), 1)
+	strip.scale.y = HEIGHT
+	strip.position.y = -sky.texture.get_height() / 2.0 - HEIGHT / 2.0
+	strip.use_parent_material = true
+	strip.show_behind_parent = true # the night sky (a child too) stays on top of the day strip
+	sky.add_child(strip)
 
 
 static func to_roman(n: int) -> String:
