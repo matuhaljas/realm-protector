@@ -8,7 +8,7 @@ const POST_INSIDE := 50.0 # how far inside the wall (center) the guard stands; w
 const RANGE := 250.0
 const RELOAD := 1.2
 ## Chance that a shot is aimed well (it still has to fly there). The rest are visible near-misses.
-@export_range(0.0, 1.0) var hit_chance := 0.8
+@export_range(0.0, 1.0) var hit_chance := 0.5
 const WALL_MARGIN := 10.0 # how far above the wall top the shot must pass
 const SHOT_GRAVITY := 500.0
 const MUZZLE := Vector2(0, -24)
@@ -99,7 +99,7 @@ func _nearest_enemy() -> Node2D:
 
 
 ## Aim where the enemy will be when the shot lands (it keeps walking). With chance 1 - hit_chance
-## the guard misses: the shot goes 12-24 px beside the enemy and over its head instead.
+## the guard misses: the shot goes 16-32 px beside the enemy and over its head instead.
 func shoot_at(enemy: Node2D) -> void:
 	var target := enemy.global_position + Vector2(0, -12)
 	var aim := target
@@ -109,7 +109,7 @@ func shoot_at(enemy: Node2D) -> void:
 			return
 		aim.x = target.x + enemy.velocity.x * arc[1]
 	if randf() > hit_chance:
-		aim += Vector2(randf_range(12, 24) * (1 if randf() < 0.5 else -1), -randf_range(12, 24))
+		aim += Vector2(randf_range(16, 32) * (1 if randf() < 0.5 else -1), -randf_range(16, 32))
 	var shot = _arc(aim)
 	if shot == null:
 		return

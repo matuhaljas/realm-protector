@@ -44,10 +44,10 @@ func _walk(delta: float) -> void:
 	sprite.play()
 
 
-## Nearest stand with a free item, or dropped tool/weapon (both have the same claim interface).
+## Nearest stand with a free item, dropped tool/weapon, or unstaffed mining rig (same claim interface).
 func _claim_nearest_stand() -> void:
 	var best: Node2D = null
-	for s in get_tree().get_nodes_in_group("stand") + get_tree().get_nodes_in_group("item"):
+	for s in get_tree().get_nodes_in_group("stand") + get_tree().get_nodes_in_group("item") + get_tree().get_nodes_in_group("worksite"):
 		if s.free_items() > 0 and s.job_scene and (best == null or absf(s.global_position.x - global_position.x) < absf(best.global_position.x - global_position.x)):
 			best = s
 	if best:

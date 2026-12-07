@@ -7,9 +7,28 @@ extends "res://scripts/npc.gd"
 const LOOK_EVERY := 0.5
 const WORK_DISTANCE := 12.0
 const SAFE_INSIDE := 50.0 # how far behind the outer wall it waits at night
+const SWINGS_PER_SECOND := 1.6
 
 var job: Node2D = null
 var look_timer := 0.0
+## Hammer in the builder's hand, drawn in pixels; swings while working.
+var hammer := Node2D.new()
+var swing := 0.0 # 0..1 through one swing; a strike at the wrap
+
+
+func _ready() -> void:
+	super()
+	hammer.position = Vector2(3, -12)
+	hammer.visible = false
+	hammer.draw.connect(_draw_hammer)
+	add_child(hammer)
+
+
+## Handle down from the hand, head at the end. Rotation does the swing.
+func _draw_hammer() -> void:
+	hammer.draw_rect(Rect2(-0.5, -7, 1, 7), Color("#93613a"))
+	hammer.draw_rect(Rect2(-2, -9, 4, 2), Color("#a3b4cc"))
+	hammer.draw_rect(Rect2(-2, -9, 4, 1), Color("#e8edf4"))
 
 
 func home_x() -> float:
@@ -25,6 +44,7 @@ func _walk(delta: float) -> void:
 			look_timer = LOOK_EVERY
 			_claim_nearest_job()
 	if job == null:
+		hammer.visible = false
 		var safe = _night_safe_x()
 		if safe == null:
 			super(delta)
@@ -37,11 +57,29 @@ func _walk(delta: float) -> void:
 		return
 	velocity.x = 0.0
 	sprite.flip_h = dx < 0
-	sprite.play() # hammering
+	_hammer(delta, signf(dx) if dx != 0 else 1.0)
 	job.work(delta)
 
 
+## Raise the hammer, bring it down hard; each strike throws sparks at the job and bobs the builder.
+func _hammer(delta: float, side: float) -> void:
+	sprite.pause()
+	sprite.frame = 0
+	hammer.visible = true
+	hammer.position.x = 3 * side
+	swing += delta * SWINGS_PER_SECOND
+	if swing >= 1.0:
+		swing -= 1.0
+		var at := global_position + Vector2(side * WORK_DISTANCE * 0.8, -10)
+		Juice.burst(get_parent(), at, Color("#ffb347") if randf() < 0.6 else Juice.GOLD, 4, 60.0)
+		Juice.squish(sprite, 0.12, 0.2)
+	# slow wind-up over the back, fast drop to the front
+	var t := swing / 0.75 if swing < 0.75 else 1.0 - (swing - 0.75) / 0.25
+	hammer.rotation = side * lerpf(1.5, -0.8, ease(t, 2.0))
+
+
 func _go_to(x: float) -> void:
+	hammer.visible = false
 	var dx := x - global_position.x
 	idle = 0.0
 	if absf(dx) < 2.0:

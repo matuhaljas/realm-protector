@@ -27,6 +27,8 @@
 [ext_resource type="Script" path="res://scripts/game_over.gd" id="98_gameover"]
 [ext_resource type="Script" path="res://scripts/tutorial.gd" id="97_tutorial"]
 [ext_resource type="Script" path="res://scripts/back_wall.gd" id="96_backwall"]
+[ext_resource type="Script" path="res://scripts/mortar.gd" id="95_mortar"]
+[ext_resource type="PackedScene" path="res://scenes/mine_plot.tscn" id="94_plot"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rnjyy"]
 texture = ExtResource("3_60ykk")
@@ -432,3 +434,12 @@ script = ExtResource("98_gameover")
 
 [node name="BackWall" type="Node2D" parent="."]
 script = ExtResource("96_backwall")
+
+[node name="Mortar" type="Node2D" parent="."]
+script = ExtResource("95_mortar")
+
+[node name="mine_plot_L462" parent="." instance=ExtResource("94_plot")]
+position = Vector2(-462, 6)
+
+[node name="mine_plot_R551" parent="." instance=ExtResource("94_plot")]
+position = Vector2(551, 6)

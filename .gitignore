@@ -10,3 +10,6 @@ _backup_outlines/
 # Exported game builds
 /build/
 !/downloads/*.zip
+
+/downloads/*.app/
+/.claude/

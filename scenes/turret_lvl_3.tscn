@@ -20,6 +20,8 @@ animations = [{
 [node name="Turret_lvl_3" type="Area2D"]
 scale = Vector2(1.5, 1.5)
 script = ExtResource("b_script")
+fire_range = 320.0
+reload_time = 0.6
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -28.5)
