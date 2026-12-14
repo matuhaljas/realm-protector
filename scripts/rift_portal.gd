@@ -4,6 +4,7 @@ extends Node2D
 
 const ENEMY := preload("res://scenes/enemy.tscn")
 const RELEASE_EVERY := 0.4
+const SHIELD_FROM_DAY := 3 # first night with shielded enemies (only the mortar can pop a shield)
 
 var queue := 0
 var timer := 0.0
@@ -13,6 +14,7 @@ var t := 0.0
 
 func _ready() -> void:
 	add_to_group("portal")
+	Juice.glow(self, Color("#9a3fe0"), 90.0, sprite.position, 1.2)
 
 
 func release(n: int) -> void:
@@ -41,5 +43,6 @@ func _process(delta: float) -> void:
 	timer = RELEASE_EVERY
 	queue -= 1
 	var e: Node2D = ENEMY.instantiate()
+	e.shielded = dn.day >= SHIELD_FROM_DAY and randf() < minf(0.3, 0.05 * (dn.day - SHIELD_FROM_DAY + 1))
 	e.position = Vector2(global_position.x + randf_range(-6, 6), global_position.y - 20)
 	get_parent().add_child(e)

@@ -180,6 +180,7 @@ func _fire() -> void:
 	Juice.burst(get_parent(), _muzzle(), Color(0.8, 0.8, 0.85, 0.8), 6, 40.0) # smoke
 	Juice.squish(self, 0.2, 0.35)
 	Juice.shake(self, 2.5, 0.2)
+	Sfx.play(self, "boom", _muzzle(), -10.0, 1.6) # launch thump
 
 
 ## Where a shell fired now would come down: points along its arc, in global coordinates.

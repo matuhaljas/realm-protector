@@ -41,7 +41,7 @@ var under_construction := false
 var build_progress := 0.0
 ## The builder that claimed this job (one builder per job).
 var worker: Node = null
-## Construction site: scaffolding, hazard tape and a progress bar around the build, drawn in pixels.
+## Construction site: a hologram of the build, hazard tape and a progress bar, drawn in pixels.
 var site := Node2D.new()
 var site_rect := Rect2() # local px, bottom edge on the ground (y = 0)
 
@@ -70,6 +70,8 @@ func _ready() -> void:
 	site.draw.connect(_draw_site)
 	add_child(site)
 	add_to_group("workable")
+	if is_in_group("town_center") and sprite:
+		Juice.glow(self, Color("#ffd27a"), 70.0, sprite.position, 0.9) # warm window light
 
 
 ## Builder jobs: true while there is work here for a builder.
@@ -191,38 +193,34 @@ func _update_site() -> void:
 		site.queue_redraw()
 
 
-## Poles every ~14 px, ledgers every 10 px, cross braces, hazard tape at the foot and a bar on top.
+## Hologram of what is being built: a flickering cyan wireframe that fills with scanlines from
+## the ground up as the work progresses, with hazard tape at the foot and a bar on top.
 func _draw_site() -> void:
 	var r := site_rect
 	var x0 := floorf(r.position.x)
 	var x1 := ceilf(r.end.x)
 	var top := floorf(r.position.y)
-	var pole := Color("#687896")
-	var pole_lit := Color("#a3b4cc")
-	var plank := Color("#93613a")
-	var plank_dark := Color("#6b4226")
-	var bays := maxi(1, roundi((x1 - x0) / 14.0))
-	var bay_w := (x1 - x0) / bays
-	var y := -10.0
-	var row := 0
+	var holo := Color("#5fe3f2")
+	var flicker := 0.8 + 0.2 * randf() if randf() < 0.15 else 1.0
+	var filled := top * clampf(site_progress(), 0, 1) # y of the fill line (negative, up from 0)
+	var y := -2.0
 	while y > top:
-		site.draw_rect(Rect2(x0, y, x1 - x0, 2), plank)
-		site.draw_rect(Rect2(x0, y + 1, x1 - x0, 1), plank_dark)
-		for b in bays: # braces, alternating direction per row
-			var bx := x0 + b * bay_w
-			var a := Vector2(bx, y + 10) if (b + row) % 2 else Vector2(bx + bay_w, y + 10)
-			site.draw_line(a, Vector2(bx + bay_w - (a.x - bx), y + 2), Color(pole, 0.8), 1.0)
-		y -= 10.0
-		row += 1
-	for b in bays + 1:
-		var px := roundf(x0 + b * bay_w) - (1.0 if b == bays else 0.0)
-		site.draw_rect(Rect2(px, top, 2, -top), pole)
-		site.draw_rect(Rect2(px, top, 1, -top), pole_lit)
+		var done := y >= filled
+		if done or int(y) % 4 == 0: # solid scanlines below the fill line, faint grid above it
+			site.draw_rect(Rect2(x0, y, x1 - x0, 1), Color(holo, (0.35 if done else 0.12) * flicker))
+		y -= 2.0
+	for gx in range(int(x0) + 6, int(x1), 6): # faint vertical grid
+		site.draw_rect(Rect2(gx, top, 1, -top), Color(holo, 0.1 * flicker))
+	site.draw_rect(Rect2(x0, top, x1 - x0, -top), Color(holo, 0.7 * flicker), false, 1.0)
+	for c in [Vector2(x0, top), Vector2(x1 - 3, top), Vector2(x0, -3), Vector2(x1 - 3, -3)]: # bright corners
+		site.draw_rect(Rect2(c, Vector2(3, 3)), Color("#c8fbff", flicker))
+	var scan := fmod(Time.get_ticks_msec() / 900.0, 1.0) * top # sweep line, ground to top
+	site.draw_rect(Rect2(x0, scan, x1 - x0, 1), Color("#c8fbff", 0.5 * flicker))
 	# hazard tape across the foot
 	for i in range(int(x0), int(x1), 4):
 		site.draw_rect(Rect2(i, -6, mini(2, int(x1) - i), 2), Color("#ffd84a"))
 		site.draw_rect(Rect2(i + 2, -6, mini(2, int(x1) - i - 2), 2), Color("#16131f"))
-	# progress bar above the scaffolding; pulses while it waits for a builder
+	# progress bar above the hologram; pulses while it waits for a builder
 	var w := x1 - x0
 	var waiting := worker == null and site_progress() <= 0.0
 	var glow := 0.55 + 0.45 * sin(Time.get_ticks_msec() / 150.0) if waiting else 1.0
@@ -255,6 +253,7 @@ func _process(delta: float) -> void:
 		slot.modulate = Color.WHITE
 		Juice.squish(slot, 0.45, 0.25)
 		Juice.burst(get_parent(), slot.global_position, Juice.GOLD, 5, 50.0)
+		Sfx.play(self, "blip", global_position, -6.0, 1.0 + 0.1 * paid) # rises as the slots fill
 		Juice.squish_planted(get_node_or_null("AnimatedSprite2D"), 0.06, 0.25)
 		paid += 1
 		since_last_coin = 0.0

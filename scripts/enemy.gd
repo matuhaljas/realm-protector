@@ -18,7 +18,15 @@ const ICONS := {"coin": preload("res://assets/sprites/coin.png"),
 	"tool": preload("res://assets/sprites/item_tool.png"), "weapon": preload("res://assets/sprites/item_weapon.png"),
 	"lifegem": preload("res://assets/sprites/lifegem.png")}
 
+## Damage at or above this breaks a shield (mortar shells do 3; guard and turret shots do 1).
+const SHIELD_BREAK := 3
+const SHIELD_R := 15.0 # bubble radius in the enemy's own px
+
 var hp := 1
+## Carried by a little shield drone: shots bounce off until a mortar shell pops the bubble.
+var shielded := false
+var shield_flash := 0.0
+var drone := Node2D.new()
 var loot := "" # "", "coin", "tool" or "weapon"
 var hit_this_jump := false
 var vanishing := false
@@ -29,11 +37,35 @@ func _ready() -> void:
 	loot_icon.position = Vector2(0, -26)
 	loot_icon.visible = false
 	add_child(loot_icon)
+	if shielded:
+		drone.draw.connect(_draw_shield)
+		add_child(drone)
+
+
+## Shield drone hovering over the head, and the bubble it projects around the enemy.
+func _draw_shield() -> void:
+	var bob := sin(Time.get_ticks_msec() / 200.0) * 1.0
+	var c := Vector2(0, -10)
+	var a := 0.25 + shield_flash * 0.5
+	drone.draw_circle(c, SHIELD_R, Color(0.37, 0.89, 0.95, a * 0.4))
+	drone.draw_arc(c, SHIELD_R, 0, TAU, 24, Color(0.78, 0.98, 1.0, a + 0.2), 1.0)
+	var d := Vector2(-3, -28 + bob) # drone body
+	drone.draw_rect(Rect2(d, Vector2(6, 3)), Color("#47526d"))
+	drone.draw_rect(Rect2(d + Vector2(2, 1), Vector2(2, 1)), Color("#5fe3f2"))
+	var spin := 3.0 if int(Time.get_ticks_msec() / 60) % 2 else 2.0 # rotor blur
+	drone.draw_rect(Rect2(d + Vector2(-spin, -1), Vector2(spin, 1)), Color("#a3b4cc"))
+	drone.draw_rect(Rect2(d + Vector2(6, -1), Vector2(spin, 1)), Color("#a3b4cc"))
+	drone.draw_line(d + Vector2(3, 3), c + Vector2(0, -SHIELD_R + 1), Color(0.78, 0.98, 1.0, a), 1.0) # beam
 
 
 func _physics_process(delta: float) -> void:
 	if vanishing:
 		return
+	if shielded:
+		shield_flash = move_toward(shield_flash, 0.0, delta * 4.0)
+		drone.queue_redraw()
+	# now and then the sprite tears sideways for a frame: rift creatures are half signal
+	$AnimatedSprite2D.offset.x = randf_range(-2, 2) if randf() < 0.03 else 0.0
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	else:
@@ -155,8 +187,21 @@ func _grab_loot() -> void:
 
 
 func take_damage(n: int) -> void:
+	if vanishing:
+		return
+	if shielded:
+		if n < SHIELD_BREAK:
+			shield_flash = 1.0 # the shot bounces off
+			Sfx.play(self, "shield", global_position, -8.0)
+			return
+		shielded = false # popped; the blast spends itself on the bubble
+		drone.queue_free()
+		Sfx.play(self, "shield", global_position, 0.0, 0.6)
+		Juice.burst(get_parent(), global_position + Vector2(0, -15), Color("#5fe3f2"), 14, 120.0)
+		return
 	hp -= n
 	if hp > 0:
+		_glitch(0.12)
 		return
 	if loot != "": # shot while carrying loot: it falls where we died
 		var thing: RigidBody2D
@@ -171,4 +216,30 @@ func take_damage(n: int) -> void:
 		thing.linear_velocity = Vector2(0, -100)
 		get_parent().add_child.call_deferred(thing)
 		loot = ""
-	queue_free()
+	# leave the fight at once (no more targeting, no collisions), then glitch out of existence
+	vanishing = true
+	remove_from_group("enemy")
+	collision_layer = 0
+	collision_mask = 0
+	velocity = Vector2.ZERO
+	Juice.burst(get_parent(), global_position + Vector2(0, -12), Color("#ff3bd0"), 6, 70.0)
+	Juice.burst(get_parent(), global_position + Vector2(0, -12), Color("#5fe3f2"), 6, 70.0)
+	Sfx.play(self, "glitch", global_position, -8.0)
+	_glitch(0.25).tween_callback(queue_free)
+
+
+## A few frames of torn, colour-split flicker. Returns the tween so a caller can chain on it.
+func _glitch(time: float) -> Tween:
+	var s: AnimatedSprite2D = $AnimatedSprite2D
+	var tw := create_tween()
+	var steps := int(time / 0.04)
+	for i in steps:
+		tw.tween_callback(func() -> void:
+			s.offset.x = randf_range(-4, 4)
+			s.modulate = Color(2, 0.4, 1.8) if i % 2 else Color(0.4, 2, 2.2)
+			s.scale.y = 1.0 - 0.6 * float(i) / steps if vanishing else 1.0)
+		tw.tween_interval(0.04)
+	tw.tween_callback(func() -> void:
+		s.offset.x = 0.0
+		s.modulate = Color.WHITE)
+	return tw

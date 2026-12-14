@@ -47,6 +47,8 @@ var time := 0.0
 var is_night := false
 var darkness := 0.0
 var night_sprites: Array[Sprite2D] = []
+var planet := Sprite2D.new()
+var hum := AudioStreamPlayer.new()
 
 @onready var tint: CanvasModulate = $CanvasModulate
 @onready var sprite: AnimatedSprite2D = sun_moon.get_node("AnimatedSprite2D")
@@ -72,6 +74,9 @@ func _ready() -> void:
 	if not backgrounds.is_empty():
 		_extend_up(backgrounds[0])
 		_extend_up(night_sprites[0])
+		planet.texture = preload("res://assets/sprites/planet.png")
+		planet.position = Vector2(-85, -50) # sky pixels, up and left of the middle
+		backgrounds[0].add_child(planet) # after the night sky, so it stays on top of it
 
 	var layer := CanvasLayer.new() # own layer: not darkened by the night tint
 	layer.layer = 2
@@ -82,6 +87,13 @@ func _ready() -> void:
 	banner.add_theme_constant_override("separation", banner_scale)
 	layer.add_child(banner)
 	_build_banner()
+	var loop: AudioStreamWAV = preload("res://assets/sounds/hum.wav")
+	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	loop.loop_end = int(loop.get_length() * loop.mix_rate)
+	hum.stream = loop
+	hum.volume_db = -80.0
+	add_child(hum)
+	hum.play()
 	_update()
 
 
@@ -153,6 +165,10 @@ func _update() -> void:
 		mat.set_shader_parameter("haze", haze_color)
 	for n in night_sprites:
 		n.modulate.a = darkness
+	hum.volume_db = linear_to_db(maxf(darkness * 0.5, 0.0001)) # low drone, only at night
+	planet.modulate.a = lerpf(0.55, 1.0, darkness) # faint in the blue day sky
+	for l in get_tree().get_nodes_in_group("night_glow"):
+		l.energy = darkness * l.get_meta("strength")
 
 	sprite.play("moon" if is_night else "sun")
 	var cam := get_viewport().get_camera_2d()

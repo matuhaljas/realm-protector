@@ -71,7 +71,7 @@ func _hammer(delta: float, side: float) -> void:
 	if swing >= 1.0:
 		swing -= 1.0
 		var at := global_position + Vector2(side * WORK_DISTANCE * 0.8, -10)
-		Juice.burst(get_parent(), at, Color("#ffb347") if randf() < 0.6 else Juice.GOLD, 4, 60.0)
+		Juice.burst(get_parent(), at, Color("#5fe3f2") if randf() < 0.6 else Color("#c8fbff"), 4, 60.0) # welding sparks
 		Juice.squish(sprite, 0.12, 0.2)
 	# slow wind-up over the back, fast drop to the front
 	var t := swing / 0.75 if swing < 0.75 else 1.0 - (swing - 0.75) / 0.25

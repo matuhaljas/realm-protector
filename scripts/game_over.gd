@@ -13,7 +13,7 @@ func _ready() -> void:
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 	var text := Label.new()
-	text.text = "THE REALM IS LOST\n\nPress R to try again"
+	text.text = "THE OUTPOST HAS FALLEN\n\nPress R to try again"
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	text.add_theme_font_size_override("font_size", 32)

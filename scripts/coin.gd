@@ -25,5 +25,6 @@ func _physics_process(delta: float) -> void:
 		return
 	if player and player.coins < player.CAPACITY:
 		player.add_coins(1)
-		Juice.burst(get_parent(), global_position, Juice.GOLD, 4, 40.0)
+		Juice.burst(get_parent(), global_position, Color("#5fe3f2"), 4, 40.0) # credit blip
+		Sfx.play(self, "blip", global_position, -6.0)
 		queue_free()

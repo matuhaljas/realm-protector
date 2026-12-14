@@ -15,17 +15,20 @@ const ARROW_OUTLINE := Color.BLACK
 
 ## [text, done check, where to point (group or "" for none)], in order.
 var steps := [
-	["Hold E at the broken town center to rebuild it", _town_built, "town_center"],
-	["Tap E to drop a coin near a vagrant in the forest to recruit them", _has_villager, "vagrant"],
-	["Pay the tool stand: a villager takes the hammer and becomes a builder", _has_job.bind("builder"), "tool"],
-	["Pay the weapon stand: a villager takes the weapon and becomes a guard", _has_job.bind("guard"), "weapon"],
-	["Build up a wall on each side before nightfall", _wall_built, "wall"],
+	["Your colony ship crash-landed. Rebuild the outpost before the rift opens at night", _intro_read, ""],
+	["Hold E at the wrecked command core to reboot it", _town_built, "town_center"],
+	["Tap E to drop a credit near a drifter in the forest to hire them", _has_villager, "vagrant"],
+	["Pay the tool stand: a colonist takes the welder and becomes an engineer", _has_job.bind("builder"), "tool"],
+	["Pay the weapon stand: a colonist takes the blaster and becomes a trooper", _has_job.bind("guard"), "weapon"],
+	["Raise a barrier on each side before nightfall", _wall_built, "wall"],
 ]
 var step := 0
 var label := Label.new()
 var panel := PanelContainer.new()
 var arrow := Node2D.new()
 var bob_time := 0.0
+var elapsed := 0.0
+const INTRO_TIME := 6.0 # seconds the story line stays up before the first real step
 
 
 func _ready() -> void:
@@ -62,7 +65,7 @@ func _process(delta: float) -> void:
 		Juice.squish(panel, 0.12, 0.3)
 	if step == steps.size():
 		step += 1
-		label.text = "The base is up and running. Keep it growing!"
+		label.text = "The outpost is online. Keep it growing!"
 		var tw := create_tween()
 		tw.tween_interval(DONE_HOLD)
 		tw.tween_property(panel, "modulate:a", 0.0, FADE)
@@ -71,6 +74,7 @@ func _process(delta: float) -> void:
 	label.text = steps[step][0]
 	panel.modulate.a = move_toward(panel.modulate.a, 1.0, delta / FADE)
 	bob_time += delta
+	elapsed += delta
 	_place_arrow(steps[step][2])
 
 
@@ -137,6 +141,10 @@ func _targets(kind: String) -> Array:
 ## NPCs made from scenes/<name>.tscn.
 func _npcs(scene: String) -> Array:
 	return get_tree().get_nodes_in_group("npc").filter(func(n): return n.scene_file_path.get_file().get_basename() == scene)
+
+
+func _intro_read() -> bool:
+	return elapsed >= INTRO_TIME or _town_built()
 
 
 func _town_built() -> bool:

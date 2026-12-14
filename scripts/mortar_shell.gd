@@ -53,6 +53,7 @@ func _explode() -> void:
 	Juice.burst(parent, at, Color("#ff3b3b"), 10, 140.0)
 	Juice.burst(parent, at, Color(0.55, 0.45, 0.35), 16, 120.0) # dirt
 	Juice.shake(self, 7.0, 0.4)
+	Sfx.play(self, "boom", at)
 	rotation = 0.0
 	var grow := func(t: float) -> void:
 		set_meta("ring", t)
