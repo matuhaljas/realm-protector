@@ -70,3 +70,30 @@ static func shake(from: Node, strength := 3.0, time := 0.25) -> void:
 	var tw := cam.create_tween()
 	tw.tween_method(jolt, 0.0, 1.0, time)
 	tw.tween_callback(func() -> void: cam.offset = Vector2.ZERO)
+
+
+static var _glow_tex: GradientTexture2D
+
+
+## A soft coloured light on `node` that only shows at night: day_night.gd sets the energy of
+## every "night_glow" light from its darkness. `radius` in world px, `offset` in the node's px.
+static func glow(node: Node2D, color: Color, radius := 40.0, offset := Vector2.ZERO, strength := 1.0) -> PointLight2D:
+	if _glow_tex == null:
+		var g := Gradient.new()
+		g.set_color(0, Color.WHITE)
+		g.set_color(1, Color(1, 1, 1, 0))
+		_glow_tex = GradientTexture2D.new()
+		_glow_tex.gradient = g
+		_glow_tex.fill = GradientTexture2D.FILL_RADIAL
+		_glow_tex.fill_from = Vector2(0.5, 0.5)
+		_glow_tex.fill_to = Vector2(1.0, 0.5)
+	var light := PointLight2D.new()
+	light.texture = _glow_tex
+	light.texture_scale = radius * 2.0 / _glow_tex.width / node.scale.x
+	light.color = color
+	light.position = offset
+	light.energy = 0.0
+	light.set_meta("strength", strength)
+	light.add_to_group("night_glow")
+	node.add_child(light)
+	return light

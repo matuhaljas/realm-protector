@@ -84,7 +84,7 @@ func _update_timer_label() -> void:
 		var secs := ceili(countdown)
 		text = "Drone in %d:%02d" % [secs / 60, secs % 60]
 	elif state == State.WAITING_DAY:
-		text = "Drone drops coins at dawn" if _is_night() else "Drone is here: stand under it"
+		text = "Drone drops credits at dawn" if _is_night() else "Drone is here: stand under it"
 	timer_label.visible = text != ""
 	timer_label.text = text
 

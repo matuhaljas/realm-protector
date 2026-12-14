@@ -40,6 +40,7 @@ func _ready() -> void:
 	blocker.collision_mask = 0
 	blocker.add_child(shape)
 	add_child(blocker)
+	Juice.glow(self, Color("#5fe3f2"), 36.0, Vector2(0, sprite.position.y - tex.get_height() / 2.0), 0.6)
 
 	var rows := ceili(max_hp / float(BAR_COLUMNS))
 	bar.position = Vector2(-15, sprite.position.y - tex.get_height() / 2.0 - 2 - (rows * 3 + 1))
@@ -73,6 +74,11 @@ func take_damage(n: int) -> void:
 	if broken:
 		return
 	hp = maxi(hp - n, 0)
+	# force field takes the hit: flash bright, throw cyan sparks
+	sprite.modulate = Color(1.8, 2.2, 2.4)
+	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.2)
+	Juice.burst(get_parent(), global_position + Vector2(0, sprite.position.y), Color("#5fe3f2"), 4, 60.0)
+	Sfx.play(self, "shield", global_position, -10.0, 0.7)
 	bar.visible = hp < max_hp and hp > 0
 	bar.queue_redraw()
 	if hp == 0:
@@ -148,6 +154,15 @@ func _restore() -> void:
 	_clear_slots()
 	cost = upgrade_cost
 	_build_slots()
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	# a weak force field flickers like bad signal
+	if not broken and hp <= max_hp * 0.4 and randf() < 0.12:
+		sprite.modulate.a = randf_range(0.35, 0.85)
+	elif sprite.modulate.a < 1.0 and randf() < 0.5:
+		sprite.modulate.a = 1.0
 
 
 func _is_day() -> bool:

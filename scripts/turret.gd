@@ -18,6 +18,7 @@ var reload := 0.0
 func _ready() -> void:
 	super()
 	$AnimatedSprite2D.flip_h = global_position.x < 0
+	Juice.glow(self, Color("#5fe3f2"), 30.0, $AnimatedSprite2D.position, 0.7)
 
 
 func _outward() -> float:
@@ -72,4 +73,5 @@ func _shoot(enemy: Node2D) -> void:
 	get_parent().add_child(b)
 	b.collision_mask = 2 | 8 # ground and enemies: the shot flies over our own walls
 	Juice.burst(get_parent(), from, Color("#ffb347"), 5, 70.0)
+	Sfx.play(self, "zap", from, -8.0, 0.8)
 	Juice.squish_planted($AnimatedSprite2D, 0.08, 0.2)

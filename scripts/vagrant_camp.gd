@@ -14,10 +14,25 @@ var check_timer := CHECK_EVERY # the first look waits, so the area has found its
 var timers: Array[float] = [] # one countdown per empty slot
 var vagrants := 0
 var destroyed := false
+var hint := Label.new()
+var hint_shown := false # shown once per camp, the first time the player walks over it
+const HINT_RANGE := 50.0
+const HINT_HOLD := 4.0
 
 
 func _ready() -> void:
 	add_to_group("camp")
+	hint.text = "Drop a credit (E) to hire a drifter"
+	hint.add_theme_font_size_override("font_size", 8)
+	hint.add_theme_color_override("font_color", Color("#ffe9a8"))
+	hint.add_theme_color_override("font_outline_color", Color.BLACK)
+	hint.add_theme_constant_override("outline_size", 3)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.size = Vector2(160, 12)
+	hint.position = Vector2(-80, -64)
+	hint.modulate.a = 0.0
+	hint.z_index = 50 # in front of the trees and bushes around the camp
+	add_child(hint)
 	for i in max_vagrants:
 		_spawn.call_deferred()
 
@@ -55,6 +70,14 @@ func _on_vagrant_left() -> void:
 func _process(delta: float) -> void:
 	if destroyed:
 		return
+	if not hint_shown:
+		var player := get_tree().get_first_node_in_group("player") as Node2D
+		if player and absf(player.global_position.x - global_position.x) < HINT_RANGE:
+			hint_shown = true
+			var tw := create_tween()
+			tw.tween_property(hint, "modulate:a", 1.0, FADE_TIME)
+			tw.tween_interval(HINT_HOLD)
+			tw.tween_property(hint, "modulate:a", 0.0, FADE_TIME)
 	check_timer -= delta
 	if check_timer <= 0:
 		check_timer = CHECK_EVERY

@@ -19,6 +19,7 @@ var art := Node2D.new()
 func _ready() -> void:
 	super()
 	add_to_group("worksite")
+	Juice.glow(self, Color("#5fe3f2"), 34.0, Vector2(0, -24), 0.6)
 	slots.position.y = -62
 	art.draw.connect(_draw_rig)
 	add_child(art)

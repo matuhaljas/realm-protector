@@ -119,6 +119,7 @@ func shoot_at(enemy: Node2D) -> void:
 	b.position = global_position + MUZZLE
 	b.velocity = v
 	get_parent().add_child(b)
+	Sfx.play(self, "zap", b.position, -10.0)
 	sprite.flip_h = aim.x < global_position.x
 
 
